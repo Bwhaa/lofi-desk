@@ -1,0 +1,203 @@
+﻿/* ---------- Ambient window scene (background) ---------- */
+  #scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 700px 520px at 78% -8%, var(--scene-1) 0%, transparent 68%),
+      radial-gradient(ellipse 560px 420px at 8% 75%, var(--scene-2) 0%, transparent 72%),
+      linear-gradient(135deg, var(--scene-3) 0%, var(--scene-4) 48%, var(--scene-5) 100%);
+  }
+
+  #scene .glow {
+    position: absolute;
+    top: -120px; right: -100px;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,184,232,0.32) 0%, rgba(190,135,240,0) 70%);
+    filter: blur(10px);
+  }
+
+  .rain-drop {
+    position: absolute;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--rain), transparent);
+    top: -50px;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh); }
+  }
+
+  .skyline {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 30vh;
+    background: linear-gradient(180deg, transparent 0%, rgba(20,10,26,0.78) 100%);
+  }
+  .skyline svg { position: absolute; bottom: 0; width: 100%; height: 100%; opacity: 0.55; }
+
+  /* ---------- Layout ---------- */
+  .app {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    min-width: 940px;
+    min-height: 700px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 32px 36px;
+    overflow: hidden;
+  }
+
+  header.topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: -6px;
+  }
+  .topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .logo { font-size: 20px; font-weight: 600; letter-spacing: 0.2px; color: var(--cream); }
+  .logo span { color: var(--peach); }
+  .clock { font-family: 'Space Grotesk'; font-size: 15px; color: var(--cream-dim); }
+  .settings-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--panel-line);
+    background: var(--input-glass-bg); color: var(--cream); cursor: pointer;
+    font-size: 16px; display: grid; place-items: center; transition: 0.15s ease;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+  .settings-btn:hover { border-color: var(--peach); background: var(--input-active); }
+
+  .settings-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 8, 17, 0.54);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 24px;
+  }
+  .settings-overlay.open { display: flex; }
+  .settings-panel {
+    width: min(520px, 92vw);
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 28px;
+    box-shadow:
+      0 12px 36px var(--glass-ambient),
+      0 18px 45px var(--glass-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(30, 10, 42, 0.08);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    padding: 24px 22px 18px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .settings-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: 42%;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--glass-sheen), transparent 72%);
+  }
+  .settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .settings-header h3 {
+    font-size: 18px; font-weight: 600; color: var(--cream); font-family: 'Space Grotesk', sans-serif;
+  }
+  .close-settings {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--panel-line);
+    background: rgba(255,255,255,0.04); color: var(--cream); cursor: pointer; font-size: 18px;
+  }
+  .theme-options {
+    display: grid; gap: 10px;
+  }
+  .theme-option {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
+    text-align: left; border: 1px solid var(--panel-line); background: var(--input-glass-bg);
+    color: var(--cream); border-radius: 14px; padding: 14px 16px; cursor: pointer; font-size: 14px;
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 18px var(--glass-shadow);
+    transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.2s;
+  }
+  .theme-option.active {
+    border-color: var(--peach);
+    background: var(--input-active);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,255,255,0.05), 0 0 18px var(--glass-ambient);
+  }
+  .theme-option:hover { border-color: var(--peach); }
+  .theme-option:active { transform: scale(0.99); }
+  .theme-swatch {
+    width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.45);
+  }
+
+  .settings-panel { max-height: calc(100vh - 48px); overflow-y: auto; }
+
+  /* ---------- YouTube video backdrop ---------- */
+  #yt-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #000;
+    /* Hidden with opacity only: YouTube won't start playing in a visibility:hidden frame. */
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  body.yt-video-on #yt-backdrop { opacity: 1; }
+  /* Cover the window like background-size: cover, keeping 16:9. */
+  #yt-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100vw, 177.78vh);
+    height: max(56.25vw, 100vh);
+    transform: translate(-50%, -50%);
+    border: 0;
+  }
+  /* Dim the video so the panels stay readable. */
+  #yt-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 6, 14, 0.30) 0%, rgba(10, 6, 14, 0.55) 100%);
+  }
+
+  /* ---------- Custom background (image / looping video) ---------- */
+  #bg-layer { position: absolute; inset: 0; }
+  #bg-layer:empty { display: none; }
+  #bg-layer img,
+  #bg-layer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Darken so the panels stay readable; strength comes from the Settings slider. */
+  #bg-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 6, 14, var(--bg-dim, 0.35));
+  }
+  body.has-custom-bg #scene .glow,
+  body.has-custom-bg #scene .skyline { display: none; }
+  body.no-rain #rain-layer { display: none; }

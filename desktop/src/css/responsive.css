@@ -1,0 +1,29 @@
+﻿@media (max-width: 900px) {
+    html, body { overflow: auto; }
+    .app {
+      height: auto;
+      min-height: 100vh;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      padding: 24px 18px;
+      overflow: visible;
+    }
+    .left-col { min-height: 520px; }
+    #tasks-panel { min-height: 260px; }
+  }
+
+  @media (max-width: 560px) {
+    .app { padding: 18px 12px; gap: 20px; }
+    .topbar { min-width: 0; }
+    .logo { font-size: 18px; }
+    .clock { font-size: 13px; }
+    .mode-tabs { flex-wrap: wrap; justify-content: center; }
+    .timer-ring-wrap { width: min(270px, 82vw); height: min(270px, 82vw); }
+    .timer-display { font-size: clamp(40px, 14vw, 52px); }
+    .timer-controls { flex-wrap: wrap; justify-content: center; }
+    .panel { padding: 18px 14px; border-radius: 20px; }
+    .task-input-row { min-width: 0; }
+    .task-input-row button { flex: 0 0 auto; padding: 0 13px; }
+    .music-controls { flex-wrap: wrap; }
+    #play-label { flex: 1 1 100%; }
+  }
