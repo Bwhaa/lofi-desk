@@ -1,29 +1,38 @@
+/* Keep 900px in step with src/settings.ts. */
 @media (max-width: 900px) {
-    html, body { overflow: auto; }
-    .app {
-      height: auto;
-      min-height: 100vh;
-      grid-template-columns: 1fr;
-      grid-template-rows: auto;
-      padding: 24px 18px;
-      overflow: visible;
-    }
-    .left-col { min-height: 520px; }
-    #tasks-panel { min-height: 260px; }
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 24px;
+    padding: 20px 16px;
   }
+  .left-col { position: static; min-height: 0; padding: 12px 0; gap: 20px; }
+  #tasks-panel { min-height: 0; }
+  /* The page itself scrolls; a second scroll area inside it traps fingers. */
+  #task-list { max-height: none; }
+  .settings-panel { inset: 12px; margin: auto; width: auto; max-width: 560px; max-height: calc(100dvh - 24px); }
+  .site-footer { justify-content: center; }
+  /* iOS zooms in on inputs with smaller text. */
+  input[type="text"], input[type="number"] { font-size: 16px !important; }
+}
 
-  @media (max-width: 560px) {
-    .app { padding: 18px 12px; gap: 20px; }
-    .topbar { min-width: 0; }
-    .logo { font-size: 18px; }
-    .clock { font-size: 13px; }
-    .mode-tabs { flex-wrap: wrap; justify-content: center; }
-    .timer-ring-wrap { width: min(270px, 82vw); height: min(270px, 82vw); }
-    .timer-display { font-size: clamp(40px, 14vw, 52px); }
-    .timer-controls { flex-wrap: wrap; justify-content: center; }
-    .panel { padding: 18px 14px; border-radius: 20px; }
-    .task-input-row { min-width: 0; }
-    .task-input-row button { flex: 0 0 auto; padding: 0 13px; }
-    .music-controls { flex-wrap: wrap; }
-    #play-label { flex: 1 1 100%; }
-  }
+@media (max-width: 560px) {
+  .timer-ring-wrap { width: min(280px, 80vw); height: min(280px, 80vw); }
+  .mode-tabs { flex-wrap: wrap; justify-content: center; }
+  .panel { padding: 18px 14px; border-radius: 20px; }
+  .music-controls { justify-content: center; flex-wrap: wrap; }
+  #play-label { display: none; }
+  .timer-settings { grid-template-columns: 1fr; }
+}
+
+@media (pointer: coarse) {
+  .mode-tabs button, .source-tabs button { min-height: 36px; }
+  .edit, .del, .yt-saved-remove, .custom-select-remove { min-width: 36px; min-height: 36px; }
+  .settings-btn, .close-settings { width: 40px; height: 40px; }
+  .bg-tile-remove { width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rain-layer { display: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

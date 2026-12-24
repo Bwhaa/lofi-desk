@@ -1,4 +1,4 @@
-/* Bundled variable fonts (latin subset, SIL OFL 1.1) so the app looks the same offline. */
+/* Bundled variable fonts (SIL OFL 1.1). The Thai one is only downloaded when Thai text appears. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -13,4 +13,13 @@
   font-display: swap;
   font-weight: 300 700;
   src: url('../fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Noto Sans Thai';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../fonts/noto-sans-thai-thai-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC;
 }

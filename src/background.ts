@@ -40,7 +40,7 @@ function createMedia(background: LibraryFile, isThumbnail: boolean): HTMLElement
     if (isThumbnail) {
       video.preload = 'metadata';
     } else {
-      video.autoplay = true;
+      video.autoplay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       video.loop = true;
     }
     return video;

@@ -2,13 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Lofi Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'" />
-<link rel="icon" type="image/png" href="/icon.png">
+<meta name="description" content="A cozy focus desk in your browser: Pomodoro timer, tasks, your own music, lofi streams and rain over the city." />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="theme-color" content="#160d1c" />
+<link rel="canonical" href="https://bwhaa.github.io/lofi-desk/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Lofi Desk" />
+<meta property="og:description" content="A cozy focus desk in your browser: timer, tasks, music and rain." />
+<meta property="og:url" content="https://bwhaa.github.io/lofi-desk/" />
+<meta property="og:image" content="https://bwhaa.github.io/lofi-desk/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
 </head>
 <body>
 
-<div id="scene">
+<div id="scene" aria-hidden="true">
   <div id="bg-layer"></div>
   <div class="glow"></div>
   <div id="rain-layer"></div>
@@ -30,76 +43,14 @@
   </div>
 </div>
 
-<!-- YouTube video plays here, full screen behind the app. -->
-<div id="yt-backdrop" aria-hidden="true">
-  <iframe id="yt-frame" title="YouTube player" allow="autoplay; encrypted-media" tabindex="-1"></iframe>
-</div>
-
-<div class="app">
+<main class="app">
   <header class="topbar">
     <div class="logo">lofi<span>.</span>desk</div>
     <div class="topbar-tools">
       <div class="clock" id="clock">--:--</div>
-      <button class="settings-btn" id="theme-toggle-btn" aria-label="Settings">⚙</button>
+      <button class="settings-btn" id="settings-btn" type="button" aria-label="Settings">⚙</button>
     </div>
   </header>
-
-  <div class="settings-overlay" id="settings-overlay" aria-hidden="true">
-    <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div class="settings-header">
-        <h3 id="settings-title">Settings</h3>
-        <button class="close-settings" id="close-settings-btn" aria-label="Close settings">×</button>
-      </div>
-
-      <h4 class="settings-section-title">Theme</h4>
-      <div class="theme-options">
-        <button class="theme-option active" data-theme="default" type="button">
-          <span>Pink Glass</span>
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#f6bfdc,#d8a9f2);"></span>
-        </button>
-        <button class="theme-option" data-theme="midnight" type="button">
-          <span>Midnight</span>
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#a8c2ff,#14233d);"></span>
-        </button>
-        <button class="theme-option" data-theme="cream" type="button">
-          <span>Soft Cream</span>
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#f3d9e7,#e6cfba);"></span>
-        </button>
-        <button class="theme-option" data-theme="sunset" type="button">
-          <span>Sunset</span>
-          <span class="theme-swatch" style="background:linear-gradient(135deg,#ffb39d,#ee8aa9);"></span>
-        </button>
-      </div>
-
-      <h4 class="settings-section-title">Background</h4>
-      <div class="bg-options" id="bg-options"></div>
-      <input type="file" id="bg-file-input" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,.mp4,.webm" multiple hidden />
-      <div class="bg-settings">
-        <label class="bg-check"><input type="checkbox" id="bg-rain" /> Rain on top</label>
-        <label class="bg-dim">Darken <input type="range" id="bg-dim" min="0" max="80" value="35" aria-label="Darken background" /></label>
-      </div>
-      <p class="settings-hint" id="bg-status" role="status"></p>
-      <p class="settings-hint">Images (jpg, png, webp, gif, avif) or looping videos (mp4, webm).</p>
-
-      <h4 class="settings-section-title">Timer (minutes)</h4>
-      <form class="timer-settings" id="timer-settings">
-        <label>Focus <input type="number" name="focus" min="1" max="180" required /></label>
-        <label>Short break <input type="number" name="short" min="1" max="60" required /></label>
-        <label>Long break <input type="number" name="long" min="1" max="120" required /></label>
-        <label>Rounds before long break <input type="number" name="rounds" min="1" max="12" required /></label>
-        <button type="button" class="link-btn" id="timer-defaults-btn">Reset to 25 / 5 / 15, 4 rounds</button>
-      </form>
-
-      <h4 class="settings-section-title">Your data</h4>
-      <p class="settings-hint" id="storage-note"></p>
-      <div class="backup-row">
-        <button type="button" class="btn" id="export-btn">Export tasks and settings</button>
-        <button type="button" class="btn" id="import-btn">Import</button>
-        <input type="file" id="import-input" accept=".json,application/json" hidden />
-      </div>
-      <p class="settings-hint" id="backup-status" role="status"></p>
-    </div>
-  </div>
 
   <div class="left-col">
     <div class="mode-tabs" id="mode-tabs">
@@ -116,7 +67,7 @@
       </svg>
       <div class="timer-center">
         <div class="timer-display" id="timer-display">25:00</div>
-        <div class="timer-mode" id="timer-status">ready when you are</div>
+        <div class="timer-mode" id="timer-status" role="status">ready when you are</div>
       </div>
     </div>
 
@@ -124,20 +75,21 @@
       <button class="btn primary" id="start-btn">Start</button>
       <button class="btn" id="reset-btn">Reset</button>
     </div>
+    <button type="button" class="link-btn" id="notify-btn" hidden>Notify me when time is up</button>
   </div>
 
   <div class="right-col">
     <div class="panel" id="music-panel">
       <div class="panel-header">
-        <h2>MUSIC</h2>
-        <div class="source-tabs" id="source-tabs" role="tablist" aria-label="Music source">
-          <button type="button" role="tab" data-source="local" aria-selected="true" class="active">Local</button>
-          <button type="button" role="tab" data-source="youtube" aria-selected="false">YouTube</button>
+        <h2 id="music-title">MUSIC</h2>
+        <div class="source-tabs" id="source-tabs" role="group" aria-label="Music source">
+          <button type="button" data-source="local" aria-pressed="false">Local</button>
+          <button type="button" data-source="youtube" aria-pressed="true" class="active">YouTube</button>
         </div>
       </div>
 
       <!-- Local files -->
-      <div class="source-pane" data-source="local" role="tabpanel">
+      <div class="source-pane" data-source="local" hidden>
         <div class="track-label">Now playing <span class="track-counter" id="track-counter">0 / 0</span></div>
         <div class="track-name" id="local-track-name">No music yet</div>
         <div class="track-sub" id="local-track-sub">Add audio files from this device. They are not uploaded.</div>
@@ -179,31 +131,35 @@
       </div>
 
       <!-- YouTube -->
-      <div class="source-pane" data-source="youtube" role="tabpanel" hidden>
-        <div class="track-label">Now playing <span class="track-counter">YouTube</span></div>
-        <div class="track-name single" id="yt-title">Nothing playing</div>
-        <div class="track-sub" id="yt-sub">Paste a YouTube video, live stream or playlist link</div>
+      <div class="source-pane" data-source="youtube">
+        <!-- Nothing may ever be placed on top of this box: YouTube's rules forbid it. -->
+        <div class="yt-stage" id="yt-stage">
+          <div class="yt-start" id="yt-start">
+            <button type="button" class="yt-start-btn" id="yt-start-btn" aria-label="Play the YouTube video">▶</button>
+            <p id="yt-terms">Pressing play loads the YouTube player. By using it you agree to the
+              <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>, the
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and our
+              <a href="privacy.html" target="_blank">privacy page</a>.</p>
+          </div>
+        </div>
 
-        <form class="yt-link-row" id="yt-form">
-          <input type="text" id="yt-url" placeholder="https://youtu.be/…" aria-label="YouTube link" autocomplete="off" spellcheck="false" />
-          <button type="submit">Play</button>
-        </form>
-
-        <div class="music-controls">
-          <button class="nav" id="yt-prev-btn" aria-label="Previous video in playlist" hidden><span aria-hidden="true">‹</span></button>
-          <button class="play" id="yt-play-btn" aria-label="Play">▶</button>
-          <button class="nav" id="yt-next-btn" aria-label="Next video in playlist" hidden><span aria-hidden="true">›</span></button>
-          <button class="toggle" id="yt-stop-btn" aria-label="Stop video" title="Stop video and show the rain scene">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-          </button>
-          <button class="toggle" id="yt-save-btn" aria-label="Save to list" title="Save to list">
+        <div class="yt-now">
+          <div class="yt-now-text">
+            <div class="track-name single" id="yt-title"></div>
+            <div class="track-sub" id="yt-sub" role="status"></div>
+          </div>
+          <button type="button" class="yt-save" id="yt-save-btn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
           </button>
           <a class="yt-open" id="yt-open-link" href="https://www.youtube.com/" target="_blank" rel="noopener">Open on YouTube ↗</a>
         </div>
 
-        <div class="track-label yt-saved-label">Saved</div>
-        <ul class="yt-saved" id="yt-saved"></ul>
+        <form class="yt-link-row" id="yt-form">
+          <input type="text" id="yt-url" placeholder="Paste a YouTube link" aria-label="YouTube link" autocomplete="off" spellcheck="false" inputmode="url" />
+          <button type="submit">Play</button>
+        </form>
+
+        <ul class="yt-saved" id="yt-saved" aria-label="Saved videos"></ul>
       </div>
 
       <div class="vol-row">
@@ -218,13 +174,74 @@
         <button type="button" class="link-btn" id="clear-done-btn" hidden>Clear done</button>
       </div>
       <div class="task-input-row">
-        <input type="text" id="task-input" placeholder="Add a task… (double-click a task to edit)" />
-        <button id="add-task-btn">Add</button>
+        <input type="text" id="task-input" placeholder="Add a task…" aria-label="New task" />
+        <button type="button" id="add-task-btn">Add</button>
       </div>
       <ul id="task-list"></ul>
     </div>
   </div>
-</div>
+
+  <footer class="site-footer">
+    <a href="privacy.html">Privacy</a>
+    <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a>
+    <a href="https://github.com/Bwhaa/lofi-desk" target="_blank" rel="noopener">Source code</a>
+  </footer>
+</main>
+
+<dialog class="settings-panel" id="settings-dialog" aria-labelledby="settings-title">
+  <div class="settings-header">
+    <h2 id="settings-title">Settings</h2>
+    <button class="close-settings" id="close-settings-btn" type="button" aria-label="Close settings">×</button>
+  </div>
+
+  <h3 class="settings-section-title">Theme</h3>
+  <div class="theme-options">
+    <button class="theme-option active" data-theme="default" type="button">
+      <span>Pink Glass</span>
+      <span class="theme-swatch" style="background:linear-gradient(135deg,#f6bfdc,#d8a9f2);"></span>
+    </button>
+    <button class="theme-option" data-theme="midnight" type="button">
+      <span>Midnight</span>
+      <span class="theme-swatch" style="background:linear-gradient(135deg,#a8c2ff,#14233d);"></span>
+    </button>
+    <button class="theme-option" data-theme="cream" type="button">
+      <span>Soft Cream</span>
+      <span class="theme-swatch" style="background:linear-gradient(135deg,#f3d9e7,#e6cfba);"></span>
+    </button>
+    <button class="theme-option" data-theme="sunset" type="button">
+      <span>Sunset</span>
+      <span class="theme-swatch" style="background:linear-gradient(135deg,#ffb39d,#ee8aa9);"></span>
+    </button>
+  </div>
+
+  <h3 class="settings-section-title">Background</h3>
+  <div class="bg-options" id="bg-options"></div>
+  <input type="file" id="bg-file-input" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,.mp4,.webm" multiple hidden />
+  <div class="bg-settings">
+    <label class="bg-check"><input type="checkbox" id="bg-rain" /> Rain on top</label>
+    <label class="bg-dim">Darken <input type="range" id="bg-dim" min="0" max="80" value="35" aria-label="Darken background" /></label>
+  </div>
+  <p class="settings-hint" id="bg-status" role="status"></p>
+  <p class="settings-hint">Images (jpg, png, webp, gif, avif) or looping videos (mp4, webm).</p>
+
+  <h3 class="settings-section-title">Timer (minutes)</h3>
+  <form class="timer-settings" id="timer-settings">
+    <label>Focus <input type="number" name="focus" min="1" max="180" required /></label>
+    <label>Short break <input type="number" name="short" min="1" max="60" required /></label>
+    <label>Long break <input type="number" name="long" min="1" max="120" required /></label>
+    <label>Rounds before long break <input type="number" name="rounds" min="1" max="12" required /></label>
+    <button type="button" class="link-btn" id="timer-defaults-btn">Reset to 25 / 5 / 15, 4 rounds</button>
+  </form>
+
+  <h3 class="settings-section-title">Your data</h3>
+  <p class="settings-hint" id="storage-note"></p>
+  <div class="backup-row">
+    <button type="button" class="btn" id="export-btn">Export tasks and settings</button>
+    <button type="button" class="btn" id="import-btn">Import</button>
+    <input type="file" id="import-input" accept=".json,application/json" hidden />
+  </div>
+  <p class="settings-hint" id="backup-status" role="status"></p>
+</dialog>
 
 <script type="module" src="/src/main.ts"></script>
 </body>

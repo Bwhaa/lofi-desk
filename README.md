@@ -3,8 +3,17 @@
 A cozy focus dashboard for the browser: a Pomodoro timer, a task list, a player for your own music,
 YouTube streams, color themes and an animated rainy city scene.
 
-The project is being moved from a Windows desktop app (Electron) to a website. Progress is tracked in
-[memory-bank/status.md](memory-bank/status.md).
+**Open it: https://bwhaa.github.io/lofi-desk/**
+
+![Lofi Desk with the timer running over a rainy city](public/preview.png)
+
+- No account, ads or analytics. Tasks, settings, music and backgrounds stay in your browser
+  (localStorage and IndexedDB) and are never uploaded.
+- YouTube is only contacted after you press play. Its script is never loaded into the page; the player runs in
+  its own frame and is controlled with messages.
+- TypeScript in strict mode, no framework, no runtime dependencies.
+
+It started as a Windows desktop app (Electron). Current status: [memory-bank/status.md](memory-bank/status.md) (in Thai).
 
 ## Run it
 
@@ -31,21 +40,24 @@ index.html        Page markup and Content-Security-Policy
 src/
   main.ts         Loads the styles and every module
   timer.ts        Pomodoro timer; its rules are in timer-rules.ts
-  tasks.ts        Task list
-  music.ts        Local music player and playlist
-  youtube.ts      YouTube player and saved list; link parsing is in youtube-link.ts
+  tasks.ts        Task list; the stored format is in task-data.ts
+  music.ts        Local music player; what plays next is in playlist-rules.ts
+  youtube.ts      YouTube tab and saved list; link parsing is in youtube-link.ts
+  youtube-player.ts  The YouTube embed and its messages
   sources.ts      Local / YouTube tabs, shared volume, one source playing at a time
-  library.ts      The visitor's own music and background files
+  library.ts      The visitor's own music and background files, in IndexedDB
+  settings.ts     The Settings panel
+  backup.ts       Export and import; the file format is in backup-format.ts
   background.ts, theme.ts, rain.ts, clock.ts
   store.ts        localStorage helper
   css/, fonts/
-public/youtube/   YouTube player page, shown in an iframe
-desktop/          The original Electron app, kept for reference until the website is complete
+public/           Icons, privacy page, 404 page, web app manifest
+desktop/          The original Electron app, kept for reference for now
 memory-bank/      Project status, decisions and plan
 ```
 
-Music and background files are never uploaded. Do not commit audio files to this repository.
+Every push to `main` that passes the checks is published to GitHub Pages. Do not commit audio files to this repository.
 
 ## License
 
-[MIT](LICENSE). The bundled Inter and Space Grotesk fonts use the SIL Open Font License; see `src/fonts/`.
+[MIT](LICENSE). The bundled Inter, Space Grotesk and Noto Sans Thai fonts use the SIL Open Font License; see `src/fonts/`.

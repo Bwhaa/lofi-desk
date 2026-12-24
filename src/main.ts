@@ -7,6 +7,7 @@ import './timer';
 import './tasks';
 import './music';
 import './youtube';
+import './settings';
 import { updateStorageNote } from './backup';
 import { showInitialSource } from './sources';
 

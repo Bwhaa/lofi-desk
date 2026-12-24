@@ -1,11 +1,9 @@
-/* ---------------- Tasks (persisted in localStorage) ---------------- */
+/* ---------------- Tasks (persisted in localStorage) ----------------
+ * Every change starts from the stored list, not from what is on screen, so two
+ * open tabs don't overwrite each other's tasks. */
 import { byId, closest } from './dom';
 import { store } from './store';
-
-interface Task {
-  text: string;
-  done: boolean;
-}
+import { type Task, newId, readTaskList } from './task-data';
 
 const STORAGE_KEY = 'lofi-desk-tasks';
 
@@ -14,75 +12,94 @@ const taskInput = byId('task-input', HTMLInputElement);
 const addTaskBtn = byId('add-task-btn', HTMLButtonElement);
 const clearDoneBtn = byId('clear-done-btn', HTMLButtonElement);
 
+let editing = false;
+
 function readTasks(): Task[] {
-  const saved = store.get(STORAGE_KEY);
-  if (!Array.isArray(saved)) return [];
-  return saved
-    .filter((item) => typeof item?.text === 'string')
-    .map((item) => ({ text: item.text, done: Boolean(item.done) }));
+  const { tasks, migrated } = readTaskList(store.get(STORAGE_KEY));
+  if (migrated) store.set(STORAGE_KEY, tasks);
+  return tasks;
 }
 
-let tasks = readTasks();
-
-function commitTasks(): void {
-  store.set(STORAGE_KEY, tasks);
+function changeTasks(change: (tasks: Task[]) => Task[]): void {
+  store.set(STORAGE_KEY, change(readTasks()));
   renderTasks();
 }
 
+function changeTask(id: string, changes: Partial<Task>): void {
+  changeTasks((tasks) => tasks.map((task) => (task.id === id ? { ...task, ...changes } : task)));
+}
+
+function createButton(className: string, text: string, label: string): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = text;
+  button.setAttribute('aria-label', label);
+  return button;
+}
+
 function renderTasks(): void {
-  taskList.replaceChildren(...tasks.map((task, i) => {
+  // Keep keyboard focus on the same button of the same task.
+  const focused = document.activeElement;
+  const focusedId = focused?.closest<HTMLElement>('#task-list li')?.dataset.id;
+  const focusedClass = focused?.classList[0];
+
+  const tasks = readTasks();
+  taskList.replaceChildren(...tasks.map((task) => {
     const li = document.createElement('li');
-    li.dataset.index = String(i);
+    li.dataset.id = task.id;
     li.classList.toggle('done', task.done);
 
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'dot';
-    dot.setAttribute('aria-label', task.done ? 'Mark as not done' : 'Mark as done');
+    const dot = createButton('dot', '', `Done: ${task.text}`);
+    dot.setAttribute('aria-pressed', String(task.done));
 
     const taskText = document.createElement('span');
     taskText.className = 'task-text';
     taskText.textContent = task.text;
     taskText.title = 'Double-click to edit';
 
-    const deleteButton = document.createElement('button');
-    deleteButton.type = 'button';
-    deleteButton.className = 'del';
-    deleteButton.textContent = '✕';
-    deleteButton.setAttribute('aria-label', 'Delete task');
-
-    li.append(dot, taskText, deleteButton);
+    li.append(
+      dot,
+      taskText,
+      createButton('edit', '✎', `Edit: ${task.text}`),
+      createButton('del', '✕', `Delete: ${task.text}`),
+    );
     return li;
   }));
-
   clearDoneBtn.hidden = !tasks.some((task) => task.done);
+
+  if (focusedId && focusedClass) {
+    const row = [...taskList.children].find((li) => (li as HTMLElement).dataset.id === focusedId);
+    (row?.querySelector<HTMLElement>(`.${focusedClass}`) ?? taskInput).focus({ preventScroll: true });
+  }
 }
 
 function startEditing(li: HTMLElement): void {
-  const task = tasks[Number(li.dataset.index)];
+  const id = li.dataset.id;
   const taskText = li.querySelector('.task-text');
-  if (!task || !taskText) return;
+  if (!id || !taskText || editing) return;
+  editing = true;
 
   const editor = document.createElement('input');
   editor.type = 'text';
   editor.className = 'task-edit';
-  editor.value = task.text;
+  editor.value = taskText.textContent ?? '';
   editor.setAttribute('aria-label', 'Edit task');
   taskText.replaceWith(editor);
   editor.focus();
   editor.select();
 
-  let finished = false;
   const finish = (save: boolean): void => {
-    if (finished) return;
-    finished = true;
+    if (!editing) return;
+    editing = false;
     const text = editor.value.trim();
-    if (save && text) task.text = text;
-    commitTasks();
+    if (save && text) changeTask(id, { text });
+    else renderTasks();
   };
 
   editor.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') finish(true);
+    // Enter also confirms a word in some input methods; don't end the edit then.
+    if (event.key === 'Enter' && !event.isComposing) finish(true);
     if (event.key === 'Escape') {
       event.stopPropagation();
       finish(false);
@@ -92,14 +109,13 @@ function startEditing(li: HTMLElement): void {
 }
 
 taskList.addEventListener('click', (event) => {
-  const index = Number(closest(event, 'li')?.dataset.index);
-  const task = tasks[index];
-  if (!task) return;
+  const li = closest(event, 'li');
+  const id = li?.dataset.id;
+  if (!li || !id) return;
 
-  if (closest(event, '.del')) tasks.splice(index, 1);
-  else if (closest(event, '.dot')) task.done = !task.done;
-  else return;
-  commitTasks();
+  if (closest(event, '.del')) changeTasks((tasks) => tasks.filter((task) => task.id !== id));
+  else if (closest(event, '.dot')) changeTask(id, { done: !li.classList.contains('done') });
+  else if (closest(event, '.edit')) startEditing(li);
 });
 
 taskList.addEventListener('dblclick', (event) => {
@@ -107,20 +123,23 @@ taskList.addEventListener('dblclick', (event) => {
   if (li && closest(event, '.task-text')) startEditing(li);
 });
 
-clearDoneBtn.addEventListener('click', () => {
-  tasks = tasks.filter((task) => !task.done);
-  commitTasks();
-});
+clearDoneBtn.addEventListener('click', () => changeTasks((tasks) => tasks.filter((task) => !task.done)));
 
 function addTask(): void {
   const text = taskInput.value.trim();
   if (!text) return;
-  tasks.push({ text, done: false });
   taskInput.value = '';
-  commitTasks();
+  changeTasks((tasks) => [...tasks, { id: newId(), text, done: false }]);
 }
 
 addTaskBtn.addEventListener('click', addTask);
-taskInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') addTask(); });
+taskInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing) addTask();
+});
+
+// Another tab changed the list. key is null when all storage was cleared.
+window.addEventListener('storage', (event) => {
+  if ((event.key === STORAGE_KEY || event.key === null) && !editing) renderTasks();
+});
 
 renderTasks();

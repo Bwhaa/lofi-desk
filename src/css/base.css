@@ -1,13 +1,26 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  html, body {
-    height: 100%;
-    background: var(--bg);
-    color: var(--cream);
-    font-family: 'Inter', sans-serif;
-    overflow: hidden;
-  }
+:root {
+  --font-ui: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-head: 'Space Grotesk', 'Noto Sans Thai', system-ui, sans-serif;
+}
 
-  h1, h2, .timer-display, .logo {
-    font-family: 'Space Grotesk', sans-serif;
-  }
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--font-ui);
+}
+
+button, input { font-family: inherit; }
+
+h1, h2, .timer-display, .logo { font-family: var(--font-head); }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 2px;
+}
+
+[hidden] { display: none !important; }
