@@ -1,12 +1,16 @@
-/* ---------------- Timer ---------------- */
+/* ---------------- Timer ----------------
+ * The current session is kept in sessionStorage, so a reload continues it while
+ * a second tab still has its own timer. */
 import { byId, closest } from './dom';
 import { store } from './store';
 import {
-  type Mode, type TimerSettings, DEFAULT_TIMER_SETTINGS, SETTING_NAMES,
-  breakAfter, clampSetting, cleanSettings, formatTime, secondsLeft,
+  type Mode, type Session, type TimerSettings, DEFAULT_TIMER_SETTINGS, SETTING_NAMES,
+  breakAfter, clampSetting, cleanSettings, formatTime, isMode, parseSession, secondsLeft,
 } from './timer-rules';
 
 const TIMER_SETTINGS_KEY = 'lofi-desk-timer';
+const SESSION_KEY = 'lofi-desk-session';
+const PAGE_TITLE = document.title;
 const MODES: Record<Mode, { label: string; tab: string }> = {
   focus: { label: 'time to focus', tab: 'Focus' },
   short: { label: 'short break', tab: 'Short break' },
@@ -19,6 +23,7 @@ const statusEl = byId('timer-status', HTMLElement);
 const ring = byId('ring-fg', SVGCircleElement);
 const startBtn = byId('start-btn', HTMLButtonElement);
 const resetBtn = byId('reset-btn', HTMLButtonElement);
+const notifyBtn = byId('notify-btn', HTMLButtonElement);
 const modeTabs = byId('mode-tabs', HTMLElement);
 const modeButtons = [...modeTabs.querySelectorAll<HTMLButtonElement>('[data-mode]')];
 
@@ -29,10 +34,6 @@ let remaining = totalSeconds;
 let endsAt = 0;
 let intervalId: number | null = null;
 let completedFocusRounds = 0;
-
-function isMode(value: unknown): value is Mode {
-  return value === 'focus' || value === 'short' || value === 'long';
-}
 
 function currentRound(): number {
   return (completedFocusRounds % settings.rounds) + 1;
@@ -48,6 +49,28 @@ function renderTimer(): void {
   display.textContent = formatTime(remaining);
   const progress = 1 - remaining / totalSeconds;
   ring.setAttribute('stroke-dashoffset', (CIRCUMFERENCE * progress).toFixed(1));
+  document.title = intervalId === null ? PAGE_TITLE : `${formatTime(remaining)} · ${MODES[currentMode].tab}`;
+}
+
+function saveSession(): void {
+  const session: Session = {
+    mode: currentMode,
+    totalSeconds,
+    remaining,
+    endsAt: intervalId === null ? null : endsAt,
+    completedFocusRounds,
+  };
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch { /* storage blocked: a reload starts over */ }
+}
+
+function readSession(): Session | null {
+  try {
+    return parseSession(sessionStorage.getItem(SESSION_KEY));
+  } catch {
+    return null;
+  }
 }
 
 function stopTimer(status: string): void {
@@ -69,9 +92,18 @@ function setMode(mode: Mode, status = 'ready when you are'): void {
 /* ----- Session complete: chime + notification ----- */
 let audioCtx: AudioContext | null = null;
 
-function playChime(): void {
+// Browsers only allow sound that was set up by a click, so Start calls this.
+function unlockAudio(): void {
   try {
-    const ctx = audioCtx ??= new AudioContext();
+    audioCtx ??= new AudioContext();
+    void audioCtx.resume();
+  } catch { /* audio unavailable */ }
+}
+
+function playChime(): void {
+  const ctx = audioCtx;
+  if (!ctx) return;
+  try {
     const start = ctx.currentTime;
     // Three soft rising notes (C6, E6, G6).
     [1046.5, 1318.5, 1568].forEach((frequency, i) => {
@@ -90,7 +122,6 @@ function playChime(): void {
   } catch { /* audio unavailable: the on-screen status still shows */ }
 }
 
-// TODO (plan step 4): browsers show nothing until permission is requested from a click.
 function notify(title: string, body: string): void {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
@@ -98,6 +129,17 @@ function notify(title: string, body: string): void {
     notification.onclick = () => window.focus();
   } catch { /* most mobile browsers don't allow this constructor */ }
 }
+
+// Offered only where it can work: most phones don't allow new Notification().
+function renderNotifyButton(): void {
+  notifyBtn.hidden = !('Notification' in window)
+    || Notification.permission !== 'default'
+    || !window.matchMedia('(pointer: fine)').matches;
+}
+
+notifyBtn.addEventListener('click', () => {
+  void Notification.requestPermission().then(renderNotifyButton);
+});
 
 function completeSession(): void {
   playChime();
@@ -111,6 +153,7 @@ function completeSession(): void {
     notify('Break is over', 'Ready for the next focus session?');
     setMode('focus', `break over · round ${currentRound()}/${settings.rounds} up next`);
   }
+  saveSession();
 }
 
 // Count down against a fixed end time: browsers slow down setInterval in hidden
@@ -121,22 +164,41 @@ function tick(): void {
   if (remaining === 0) completeSession();
 }
 
-startBtn.addEventListener('click', () => {
-  if (intervalId !== null) {
-    stopTimer('paused');
-    return;
-  }
-  endsAt = Date.now() + remaining * 1000;
+function startCounting(until: number): void {
+  endsAt = until;
   startBtn.textContent = 'Pause';
   statusEl.textContent = runningLabel();
   intervalId = window.setInterval(tick, 250);
+  tick();
+}
+
+startBtn.addEventListener('click', () => {
+  if (intervalId !== null) {
+    stopTimer('paused');
+    renderTimer();
+  } else {
+    unlockAudio();
+    startCounting(Date.now() + remaining * 1000);
+  }
+  saveSession();
 });
 
-resetBtn.addEventListener('click', () => setMode(currentMode));
+resetBtn.addEventListener('click', () => {
+  setMode(currentMode);
+  saveSession();
+});
+
+// A hidden tab may only tick once a minute: catch up as soon as it is visible.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && intervalId !== null) tick();
+});
 
 modeTabs.addEventListener('click', (event) => {
   const mode = closest(event, '[data-mode]')?.dataset.mode;
-  if (isMode(mode)) setMode(mode);
+  // Clicking the tab of the running session must not throw the session away.
+  if (!isMode(mode) || (mode === currentMode && intervalId !== null)) return;
+  setMode(mode);
+  saveSession();
 });
 
 /* ----- Timer settings (Settings panel) ----- */
@@ -177,5 +239,19 @@ defaultsBtn.addEventListener('click', () => {
 });
 
 ring.setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(1));
+// Read first: applyTimerSettings() resets an idle timer.
+const session = readSession();
 applyTimerSettings();
+if (session) {
+  completedFocusRounds = session.completedFocusRounds;
+  const untouched = session.endsAt === null && session.remaining === session.totalSeconds;
+  setMode(session.mode, untouched ? undefined : 'paused');
+  if (!untouched) {
+    totalSeconds = session.totalSeconds;
+    remaining = session.remaining;
+    // If the time ran out while the page was closed, this completes the session.
+    if (session.endsAt !== null) startCounting(session.endsAt);
+  }
+}
 renderTimer();
+renderNotifyButton();

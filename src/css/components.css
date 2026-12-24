@@ -5,6 +5,11 @@
     align-items: center;
     justify-content: center;
     gap: 26px;
+    /* The timer stays in view when the other column is taller than the window. */
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    min-height: min(640px, calc(100vh - 180px));
   }
 
   .timer-ring-wrap {
@@ -43,7 +48,7 @@
 
   .timer-controls { display: flex; gap: 12px; }
   .btn {
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     font-size: 13.5px;
     font-weight: 500;
     padding: 10px 20px;
@@ -74,7 +79,7 @@
   .mode-tabs button {
     background: rgba(255,255,255,0.02); border: 1px solid transparent; color: var(--cream-dim);
     cursor: pointer; padding: 5px 10px; border-radius: 9px;
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     backdrop-filter: blur(8px) saturate(110%);
     -webkit-backdrop-filter: blur(8px) saturate(110%);
     transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.2s;
@@ -138,18 +143,11 @@
   }
 
   /* Tasks */
-  #music-panel {
-    flex: 0 0 424px;
-    height: 424px;
-    min-height: 424px;
-  }
   #tasks-panel {
-    flex: 0 0 180px;
-    height: 180px;
-    min-height: 180px;
+    flex: 1 1 auto;
+    min-height: 200px;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
   }
   .task-input-row { display: flex; gap: 8px; margin-bottom: 14px; }
   .task-input-row input {
@@ -160,23 +158,23 @@
     border-radius: 9px;
     padding: 9px 12px;
     color: var(--cream);
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     font-size: 14px;
     backdrop-filter: blur(10px) saturate(120%);
     -webkit-backdrop-filter: blur(10px) saturate(120%);
   }
-  .task-input-row input:focus { outline: none; border-color: var(--peach-dim); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10); }
+  .task-input-row input:focus { border-color: var(--peach-dim); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10); }
   .task-input-row button {
     background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--accent-strong); border: 1px solid rgba(255,255,255,0.3);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
-    border-radius: 9px; padding: 0 16px; font-weight: 600; cursor: pointer; font-family: 'Inter'; font-size: 14px;
+    border-radius: 9px; padding: 0 16px; font-weight: 600; cursor: pointer; font-family: var(--font-ui); font-size: 14px;
   }
 
   #task-list {
     list-style: none;
-    min-height: 0;
+    max-height: max(220px, 45vh);
     overflow-y: auto;
-    flex: 1;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -185,7 +183,7 @@
   #task-list li {
     display: flex; align-items: center; gap: 10px;
     padding: 9px 10px; border-radius: 9px;
-    font-size: 14px; color: var(--cream);
+    font-size: 14px; line-height: 1.6; color: var(--cream);
     border: 1px solid transparent;
   }
   #task-list li:hover { border-color: var(--panel-line); }
@@ -193,13 +191,26 @@
   #task-list li .dot {
     width: 15px; height: 15px; border-radius: 50%;
     border: 1.5px solid var(--peach-dim); flex-shrink: 0; cursor: pointer;
+    position: relative; background: transparent; padding: 0;
   }
+  /* A small circle with a finger-sized target. */
+  #task-list li .dot::before { content: ''; position: absolute; inset: -12px; }
   #task-list li.done .dot { background: var(--sage); border-color: var(--sage); }
-  #task-list li .task-text { flex: 1; cursor: pointer; }
-  #task-list li .del { background: none; border: 0; padding: 0; font: inherit; color: var(--cream-dim); cursor: pointer; opacity: 0; font-size: 13px; }
-  #task-list li .del:focus-visible { opacity: 1; }
-  #task-list li:hover .del { opacity: 0.7; }
-  #task-list li .del:hover { opacity: 1; color: var(--peach); }
+  #task-list li .task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; }
+  .edit, .del, .yt-saved-remove, .custom-select-remove {
+    flex-shrink: 0; min-width: 28px; min-height: 28px; padding: 0; border: 0; border-radius: 8px;
+    background: none; color: var(--cream-dim); font-size: 13px; cursor: pointer;
+  }
+  .edit:hover, .del:hover, .yt-saved-remove:hover, .custom-select-remove:hover { color: var(--peach); background: var(--input-active); }
+  #task-list li { gap: 6px; }
+  #task-list li .task-text { margin-left: 4px; }
+  /* With a mouse these appear on hover; touch screens always show them. */
+  @media (hover: hover) and (pointer: fine) {
+    .edit, .del, .custom-select-remove, .bg-tile-remove { opacity: 0; }
+    li:hover > .edit, li:hover > .del, .edit:focus-visible, .del:focus-visible,
+    .custom-select-option:hover > .custom-select-remove, .custom-select-remove:focus-visible,
+    .bg-tile:hover > .bg-tile-remove, .bg-tile-remove:focus-visible { opacity: 1; }
+  }
 
   /* Music */
   #music-panel .track-label {
@@ -225,10 +236,10 @@
   #music-panel .track-name {
     font-size: 18px;
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.5;
     color: var(--cream);
     min-width: 0;
-    height: 49px;
+    min-height: 27px;
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -257,7 +268,7 @@
   }
   .music-controls button.nav {
     width: 38px; height: 38px; font-size: 13px; background: rgba(255, 255, 255, 0.04);
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: var(--font-head);
     font-size: 25px;
     font-weight: 400;
     line-height: 1;
@@ -313,17 +324,13 @@
     border-right: 1px solid var(--panel-line);
     background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
     color: var(--accent-strong);
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     font-weight: 600;
     cursor: pointer;
     border-radius: 9px 0 0 9px;
     line-height: 40px;
   }
   #music-file-input::file-selector-button:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); }
-  #music-file-input::placeholder,
-  #music-file-input::-webkit-file-upload-button {
-    color: inherit;
-  }
   .custom-select {
     position: relative;
     width: 100%;
@@ -347,7 +354,7 @@
     background: var(--input-glass-bg);
     color: var(--text-strong);
     padding: 10px 12px;
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     font-size: 14px;
     cursor: pointer;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 24px rgba(15, 7, 19, 0.12);
@@ -356,7 +363,6 @@
     text-align: left;
   }
   .custom-select-trigger:focus {
-    outline: none;
     border-color: var(--peach-dim);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(255,255,255,0.08);
   }
@@ -427,12 +433,11 @@
     color: var(--text-strong);
     padding: 9px 10px;
     font-size: 13px;
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
   }
   .custom-select-search::placeholder { color: var(--text-soft); }
   .custom-select-search:focus {
-    outline: none;
     border-color: var(--peach-dim);
   }
   .custom-select-list {
@@ -458,7 +463,7 @@
     background: transparent;
     color: var(--text-strong);
     text-align: left;
-    font-family: 'Inter';
+    font-family: var(--font-ui);
     font-size: 13px;
     cursor: pointer;
     transition: background 0.15s ease, transform 0.1s ease;
@@ -466,7 +471,6 @@
   .custom-select-option:hover,
   .custom-select-option:focus-visible {
     background: rgba(255, 255, 255, 0.07);
-    outline: none;
   }
   .custom-select-option.is-active {
     background: var(--input-active);
@@ -517,7 +521,7 @@
   .panel .panel-header h2 { margin-bottom: 0; }
   .link-btn {
     background: none; border: 0; padding: 2px 0; cursor: pointer;
-    font-family: 'Inter'; font-size: 12px; color: var(--cream-dim);
+    font-family: var(--font-ui); font-size: 12px; color: var(--cream-dim);
     text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--panel-line);
   }
   .link-btn:hover { color: var(--peach); text-decoration-color: currentColor; }
@@ -527,7 +531,7 @@
   .source-tabs { display: flex; gap: 4px; font-size: 12px; }
   .source-tabs button {
     background: rgba(255,255,255,0.02); border: 1px solid transparent; color: var(--cream-dim);
-    cursor: pointer; padding: 4px 10px; border-radius: 8px; font-family: 'Inter'; font-size: 12px;
+    cursor: pointer; padding: 4px 10px; border-radius: 8px; font-family: var(--font-ui); font-size: 12px;
     transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
   .source-tabs button:hover { color: var(--cream); }
@@ -535,10 +539,8 @@
     background: var(--input-active); border-color: var(--panel-line); color: var(--cream);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
   }
-  .source-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .source-pane[hidden] { display: none; }
+  .source-pane { display: flex; flex-direction: column; }
   #music-panel .track-label .track-counter { margin: 0 0 0 8px; padding: 3px 8px; font-size: 10.5px; }
-  #music-panel .track-name.single { height: 25px; line-clamp: 1; -webkit-line-clamp: 1; }
   #music-panel .track-sub { margin-bottom: 12px; }
   #music-panel .vol-row { margin-top: auto; padding-top: 12px; }
 
@@ -549,10 +551,9 @@
   }
   .music-controls button.toggle.active { color: var(--peach); background: var(--input-active); border-color: var(--peach-dim); }
   .music-controls button.toggle:disabled { opacity: 0.4; cursor: default; }
-  #yt-save-btn.active svg { fill: currentColor; }
   .repeat-one {
     display: none; position: absolute; right: 3px; bottom: 2px;
-    font-size: 9px; font-weight: 700; font-family: 'Inter'; line-height: 1;
+    font-size: 9px; font-weight: 700; font-family: var(--font-ui); line-height: 1;
   }
   .repeat-one-mode .repeat-one { display: block; }
   .play-label { font-size: 13px; color: var(--cream-dim); }
@@ -562,59 +563,70 @@
   .yt-link-row input {
     flex: 1; min-width: 0; height: 40px;
     background: var(--input-glass-bg); border: 1px solid var(--panel-line); border-radius: 10px;
-    padding: 0 12px; color: var(--cream); font-family: 'Inter'; font-size: 13.5px;
+    padding: 0 12px; color: var(--cream); font-family: var(--font-ui); font-size: 13.5px;
   }
   .yt-link-row input::placeholder { color: var(--text-soft); }
-  .yt-link-row input:focus { outline: none; border-color: var(--peach-dim); }
+  .yt-link-row input:focus { border-color: var(--peach-dim); }
   .yt-link-row button {
     background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--accent-strong);
     border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 0 16px;
-    font-weight: 600; cursor: pointer; font-family: 'Inter'; font-size: 13.5px;
+    font-weight: 600; cursor: pointer; font-family: var(--font-ui); font-size: 13.5px;
   }
   .yt-link-row button:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); }
-  .source-pane[data-source="youtube"] .music-controls { margin-top: 12px; }
-  .yt-open { margin-left: auto; font-size: 12px; color: var(--cream-dim); text-decoration: none; white-space: nowrap; }
+  .yt-stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px;
+    margin-bottom: 12px; overflow: hidden; background: #0b0710; color: #fff;
+  }
+  .yt-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt-start {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 16px 24px; text-align: center; font-size: 12px; line-height: 1.6; color: #d9ccd8;
+    background: radial-gradient(ellipse 80% 90% at 80% 0%, var(--scene-1), transparent 70%);
+  }
+  .yt-start p { max-width: 400px; }
+  .yt-start-btn {
+    flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; border: 0; font-size: 22px; padding-left: 4px; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--accent-strong);
+  }
+  .yt-start-btn:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); }
+  .yt-start-btn:disabled { opacity: 0.4; cursor: default; }
+  .yt-now { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .yt-now-text { flex: 1; min-width: 0; }
+  #music-panel .yt-now .track-name { font-size: 16px; }
+  #music-panel .yt-now .track-sub { margin: 0; }
+  .yt-save {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--panel-line); color: var(--cream-dim);
+  }
+  .yt-save svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .yt-save:hover, .yt-save.active { color: var(--peach); border-color: var(--peach-dim); }
+  .yt-save.active svg { fill: currentColor; }
+  .yt-save:disabled { opacity: 0.4; cursor: default; }
+  .yt-open { font-size: 12px; color: var(--cream-dim); text-decoration: none; white-space: nowrap; }
   .yt-open:hover { color: var(--peach); }
-  .yt-saved-label { margin-top: 14px; }
   .yt-saved {
-    list-style: none; flex: 1 1 auto; min-height: 0; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 2px; padding-right: 4px;
+    list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+    max-height: 114px; overflow-y: auto; overscroll-behavior: contain;
   }
-  .yt-saved li { display: flex; align-items: center; gap: 6px; border-radius: 10px; border: 1px solid transparent; }
-  .yt-saved li:hover { border-color: var(--panel-line); }
-  .yt-saved li.is-active { background: var(--input-active); }
+  .yt-saved li {
+    display: flex; align-items: center; max-width: 100%; min-width: 0;
+    border-radius: 10px; border: 1px solid var(--panel-line);
+  }
+  .yt-saved li.is-active { background: var(--input-active); border-color: var(--peach-dim); }
   .yt-saved-play {
-    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left;
-    background: none; border: 0; padding: 6px 8px; cursor: pointer; color: var(--cream); font-family: 'Inter';
+    min-width: 0; max-width: 210px; min-height: 32px; padding: 0 0 0 10px; background: none; border: 0; cursor: pointer;
+    color: var(--cream); font-size: 12.5px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .yt-saved-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .yt-saved-author { font-size: 11px; color: var(--cream-dim); }
-  .yt-saved-remove {
-    background: none; border: 0; padding: 4px 8px; cursor: pointer; font-size: 12px;
-    color: var(--cream-dim); opacity: 0;
-  }
-  .yt-saved li:hover .yt-saved-remove, .yt-saved-remove:focus-visible { opacity: 0.7; }
-  .yt-saved-remove:hover { opacity: 1; color: var(--peach); }
+  .yt-saved .yt-saved-empty { border: 0; }
   .yt-saved-empty { padding: 8px; font-size: 12.5px; color: var(--text-soft); }
 
-  /* Track list: remove button for library tracks */
-  .custom-select-remove {
-    background: none; border: 0; padding: 2px 4px; cursor: pointer; font-size: 12px;
-    color: var(--text-soft); opacity: 0; flex-shrink: 0;
-  }
-  .custom-select-option:hover .custom-select-remove,
-  .custom-select-remove:focus-visible { opacity: 0.7; }
-  .custom-select-remove:hover { opacity: 1; color: var(--peach); }
-
   /* ---------- Tasks: editing ---------- */
-  #task-list li .dot { background: transparent; padding: 0; }
-  #task-list li .task-text { cursor: text; }
   .task-edit {
     flex: 1; min-width: 0; font: inherit; color: var(--cream);
     background: var(--input-glass-bg); border: 1px solid var(--peach-dim); border-radius: 6px;
     padding: 2px 6px; margin: -3px 0;
   }
-  .task-edit:focus { outline: none; }
+  .task-edit:focus { }
 
   /* ---------- Settings: timer ---------- */
   .settings-section-title {
@@ -634,24 +646,17 @@
   .timer-settings input {
     width: 64px; height: 34px; padding: 0 8px; text-align: center;
     background: var(--input-glass-bg); border: 1px solid var(--panel-line); border-radius: 9px;
-    color: var(--cream); font-family: 'Inter'; font-size: 14px;
+    color: var(--cream); font-family: var(--font-ui); font-size: 14px;
   }
-  .timer-settings input:focus { outline: none; border-color: var(--peach-dim); }
+  .timer-settings input:focus { border-color: var(--peach-dim); }
   .timer-settings .link-btn { grid-column: 1 / -1; justify-self: start; }
 
   /* ---------- Fixes ---------- */
-  .music-controls [hidden] { display: none; }
   #music-panel .track-name.single {
-    display: block; height: auto; line-height: 1.4;
+    display: block; line-height: 1.6;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .task-input-row input::placeholder { color: var(--text-soft); opacity: 0.75; }
-  /* Music panel is a bit shorter so the task list gets the rest of the column. */
-  #music-panel { flex: 0 0 404px; height: 404px; min-height: 404px; }
-  #tasks-panel { flex: 1 1 auto; height: auto; min-height: 180px; }
-  /* Only the saved list may shrink; everything else in a music tab keeps its height. */
-  .source-pane > * { flex-shrink: 0; }
-  .source-pane > .yt-saved { flex-shrink: 1; }
 
   /* ---------- Settings: background ---------- */
   .bg-options {
@@ -661,7 +666,7 @@
   .bg-tile {
     position: relative; aspect-ratio: 16 / 10; overflow: hidden; cursor: pointer;
     border-radius: 12px; border: 1px solid var(--panel-line); background: var(--input-glass-bg);
-    color: var(--cream); font-family: 'Inter'; padding: 0;
+    color: var(--cream); font-family: var(--font-ui); padding: 0;
     transition: border-color 0.15s, box-shadow 0.2s, transform 0.1s;
   }
   .bg-tile:hover { border-color: var(--peach); }
@@ -684,9 +689,8 @@
     position: absolute; top: 4px; right: 4px; z-index: 1;
     width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
     background: rgba(10, 6, 14, 0.65); color: #fff; font-size: 11px; line-height: 22px;
-    opacity: 0; transition: opacity 0.15s;
+    transition: opacity 0.15s;
   }
-  .bg-tile:hover .bg-tile-remove, .bg-tile-remove:focus-visible { opacity: 1; }
   .bg-settings {
     position: relative; z-index: 1;
     display: flex; align-items: center; gap: 18px; margin-top: 12px;

@@ -29,37 +29,6 @@
     --glass-shadow: rgba(9, 4, 15, 0.28);
   }
 
-  body[data-theme="default"] {
-    --bg: #26152a;
-    --bg-2: #160d1c;
-    --bg-deep: #160d1c;
-    --panel: rgba(255, 214, 244, 0.12);
-    --panel-solid: rgba(72, 35, 78, 0.72);
-    --panel-line: rgba(255, 239, 252, 0.22);
-    --peach: #f3b7ed;
-    --peach-dim: #c78bd0;
-    --sage: #d9b9e5;
-    --cream: #fff4fc;
-    --cream-dim: #d8bfd7;
-    --text-strong: #fff4fc;
-    --text-soft: #d8bfd7;
-    --input-active: rgba(255, 190, 239, 0.14);
-    --accent-1: #f5b8ed;
-    --accent-2: #c995ed;
-    --accent-3: #ffd0f3;
-    --accent-strong: #321537;
-    --rain: rgba(255, 190, 239, 0.22);
-    --scene-1: rgba(255, 183, 233, 0.34);
-    --scene-2: rgba(171, 126, 239, 0.20);
-    --scene-3: #170d1d;
-    --scene-4: #28152d;
-    --scene-5: #21152f;
-    --input-glass-bg: rgba(255, 255, 255, 0.06);
-    --glass-ambient: rgba(255, 190, 239, 0.18);
-    --glass-sheen: rgba(255, 255, 255, 0.14);
-    --glass-shadow: rgba(9, 4, 15, 0.28);
-  }
-
   body[data-theme="midnight"] {
     --bg: #0c1220;
     --bg-2: #131b2e;
@@ -98,9 +67,9 @@
     --panel: rgba(255, 255, 255, 0.46);
     --panel-solid: rgba(255, 255, 255, 0.84);
     --panel-line: rgba(101, 79, 76, 0.18);
-    --peach: #d783a7;
+    --peach: #a33f6c;
     --peach-dim: #ba6f96;
-    --sage: #8f7280;
+    --sage: #7a5c6b;
     --cream: #2d1e26;
     --cream-dim: #6f4f5d;
     --text-strong: #2d1e26;

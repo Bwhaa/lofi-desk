@@ -20,7 +20,11 @@ test('reads a playlist link', () => {
   expect(parseYouTubeLink('https://www.youtube.com/playlist?list=PL12345')).toEqual({ kind: 'playlist', id: 'PL12345' });
 });
 
-test.each(['', 'hello world', `https://example.com/watch?v=${ID}`, `https://youtube.com.evil.test/watch?v=${ID}`, 'https://youtube.com/'])(
+test('reads a playlist embed link', () => {
+  expect(parseYouTubeLink('https://www.youtube.com/embed/videoseries?list=PL12345')).toEqual({ kind: 'playlist', id: 'PL12345' });
+});
+
+test.each(['', 'hello world', 'https://www.youtube.com/embed/live_stream?channel=UC12345', `https://www.youtube.com/live/${ID}toolong`, `https://example.com/watch?v=${ID}`, `https://youtube.com.evil.test/watch?v=${ID}`, 'https://youtube.com/'])(
   'rejects "%s"',
   (link) => { expect(parseYouTubeLink(link)).toBeNull(); },
 );

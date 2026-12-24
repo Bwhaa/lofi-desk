@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { breakAfter, clampSetting, cleanSettings, formatTime, secondsLeft } from './timer-rules';
+import { breakAfter, clampSetting, cleanSettings, formatTime, parseSession, secondsLeft } from './timer-rules';
 
 test('settings are rounded, kept in range, and fall back to defaults', () => {
   expect(clampSetting('focus', '50')).toBe(50);
@@ -19,4 +19,14 @@ test('time left comes from the end time, even after a long gap between ticks', (
   expect(secondsLeft(10_000, 60_000)).toBe(0);
   expect(formatTime(1500)).toBe('25:00');
   expect(formatTime(61)).toBe('01:01');
+});
+
+test('a stored session is used only if every part makes sense', () => {
+  const session = { mode: 'focus', totalSeconds: 1500, remaining: 1200, endsAt: 1_800_000_000_000, completedFocusRounds: 1 };
+  expect(parseSession(JSON.stringify(session))).toEqual(session);
+  expect(parseSession(JSON.stringify({ ...session, endsAt: null }))?.endsAt).toBeNull();
+  for (const bad of [null, '', '5', '{}', '{"mode":"nap"}']) expect(parseSession(bad)).toBeNull();
+  expect(parseSession(JSON.stringify({ ...session, remaining: 9999 }))).toBeNull();
+  expect(parseSession(JSON.stringify({ ...session, totalSeconds: 0 }))).toBeNull();
+  expect(parseSession(JSON.stringify({ ...session, endsAt: 'soon' }))).toBeNull();
 });

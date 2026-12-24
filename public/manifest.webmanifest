@@ -1,0 +1,15 @@
+{
+  "name": "Lofi Desk",
+  "short_name": "Lofi Desk",
+  "description": "A cozy focus desk: timer, tasks, music and rain.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#160d1c",
+  "theme_color": "#160d1c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

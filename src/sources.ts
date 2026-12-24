@@ -13,18 +13,26 @@ const tabButtons = [...sourceTabs.querySelectorAll<HTMLButtonElement>('[data-sou
 const sourcePanes = [...document.querySelectorAll<HTMLElement>('.source-pane')];
 const volumeSlider = byId('vol', HTMLInputElement);
 
+const shownListeners: ((source: Source) => void)[] = [];
+
+export function onSourceShown(listener: (source: Source) => void): void {
+  shownListeners.push(listener);
+}
+
 function showSource(source: Source): void {
   tabButtons.forEach((tab) => {
     const active = tab.dataset.source === source;
     tab.classList.toggle('active', active);
-    tab.setAttribute('aria-selected', String(active));
+    tab.setAttribute('aria-pressed', String(active));
   });
   sourcePanes.forEach((pane) => { pane.hidden = pane.dataset.source !== source; });
   store.set(SOURCE_KEY, source);
+  shownListeners.forEach((listener) => listener(source));
 }
 
 export function showInitialSource(): void {
-  showSource(store.get(SOURCE_KEY) === 'youtube' ? 'youtube' : 'local');
+  // New visitors have no music of their own yet, so they start with the streams.
+  showSource(store.get(SOURCE_KEY) === 'local' ? 'local' : 'youtube');
 }
 
 // Only one source plays at a time: whoever starts playing claims the audio and

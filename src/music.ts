@@ -95,7 +95,7 @@ function openSelect(): void {
   selectMenu.classList.toggle('open-above', openAbove);
 
   setSelectExpanded(true);
-  selectSearch.focus();
+  selectSearch.focus({ preventScroll: true });
 }
 
 function showListMessage(message: string): void {
@@ -181,8 +181,14 @@ selectList.addEventListener('keydown', (event) => {
 selectSearch.addEventListener('input', renderPlaylist);
 
 window.addEventListener('resize', () => {
-  if (isSelectOpen()) openSelect();
+  // On phones the on-screen keyboard resizes the page while you search.
+  if (isSelectOpen() && document.activeElement !== selectSearch) openSelect();
 });
+
+// The menu is fixed to the screen, so it would drift away from its button.
+window.addEventListener('scroll', () => {
+  if (isSelectOpen() && document.activeElement !== selectSearch) closeSelect();
+}, { passive: true });
 
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Node)) return;
@@ -257,6 +263,8 @@ function selectTrack(index: number, autoplay = false): void {
   updateTrackDisplay(track.name, 'Ready to play');
   updateTrackCounter();
   renderPlaylist();
+
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: track.name });
 
   prefs.track = track.name;
   savePrefs();
@@ -416,6 +424,14 @@ playBtn.addEventListener('click', () => {
   else if (audio.paused) play();
   else audio.pause();
 });
+
+// Media keys, headphones and lock-screen controls.
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('play', play);
+  navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+  navigator.mediaSession.setActionHandler('previoustrack', goPrevious);
+  navigator.mediaSession.setActionHandler('nexttrack', () => goNext());
+}
 
 applyVolume(getVolume());
 renderModeButtons();

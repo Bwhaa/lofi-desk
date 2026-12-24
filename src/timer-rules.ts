@@ -37,3 +37,32 @@ export function breakAfter(completedFocusRounds: number, rounds: number): 'short
 export function secondsLeft(endsAt: number, now: number): number {
   return Math.max(0, Math.ceil((endsAt - now) / 1000));
 }
+
+export interface Session {
+  mode: Mode;
+  totalSeconds: number;
+  remaining: number;
+  // When the running countdown ends; null while paused.
+  endsAt: number | null;
+  completedFocusRounds: number;
+}
+
+export function isMode(value: unknown): value is Mode {
+  return value === 'focus' || value === 'short' || value === 'long';
+}
+
+// Checks a stored session; null if it can't be used.
+export function parseSession(raw: string | null): Session | null {
+  let saved: Partial<Record<keyof Session, unknown>> | null;
+  try {
+    saved = JSON.parse(raw ?? 'null');
+  } catch {
+    return null;
+  }
+  if (typeof saved !== 'object' || !saved || !isMode(saved.mode)) return null;
+  const { mode, totalSeconds, remaining, endsAt, completedFocusRounds } = saved;
+  const isCount = (value: unknown, min: number): value is number => Number.isInteger(value) && (value as number) >= min;
+  if (!isCount(totalSeconds, 1) || !isCount(remaining, 0) || remaining > totalSeconds) return null;
+  if (!isCount(completedFocusRounds, 0) || (endsAt !== null && !isCount(endsAt, 1))) return null;
+  return { mode, totalSeconds, remaining, endsAt, completedFocusRounds };
+}

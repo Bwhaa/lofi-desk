@@ -6,6 +6,8 @@ export interface YouTubeRef {
 
 const VIDEO_ID = /^[\w-]{11}$/;
 const LIST_ID = /^[\w-]{2,64}$/;
+// Words YouTube uses in place of a video id, e.g. /embed/videoseries?list=…
+const NOT_VIDEOS = ['videoseries', 'live_stream'];
 
 export function isYouTubeRef(value: unknown): value is YouTubeRef {
   if (typeof value !== 'object' || value === null) return false;
@@ -32,7 +34,7 @@ export function parseYouTubeLink(text: string): YouTubeRef | null {
   if (host === 'youtu.be') {
     videoId = url.pathname.split('/')[1];
   } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    videoId = url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|live|shorts|v)\/([\w-]{11})/)?.[1];
+    videoId = url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|live|shorts|v)\/([\w-]+)/)?.[1];
   } else {
     return null;
   }
@@ -40,7 +42,7 @@ export function parseYouTubeLink(text: string): YouTubeRef | null {
   const listId = url.searchParams.get('list');
   const playlist: YouTubeRef | null = listId && LIST_ID.test(listId) ? { kind: 'playlist', id: listId } : null;
   if (url.pathname === '/playlist' && playlist) return playlist;
-  if (videoId && VIDEO_ID.test(videoId)) return { kind: 'video', id: videoId };
+  if (videoId && VIDEO_ID.test(videoId) && !NOT_VIDEOS.includes(videoId)) return { kind: 'video', id: videoId };
   return playlist;
 }
 
