@@ -45,3 +45,7 @@ memory-bank/      Project status, decisions and plan
 ```
 
 Music and background files are never uploaded. Do not commit audio files to this repository.
+
+## License
+
+[MIT](LICENSE). The bundled Inter and Space Grotesk fonts use the SIL Open Font License; see `src/fonts/`.
