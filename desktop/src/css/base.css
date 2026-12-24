@@ -1,0 +1,13 @@
+﻿* { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+
+  h1, h2, .timer-display, .logo {
+    font-family: 'Space Grotesk', sans-serif;
+  }

@@ -14,3 +14,5 @@ music/
 *.m4a
 *.aac
 *.ogg
+
+.claude/settings.local.json

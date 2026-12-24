@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lofi Desk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'" />
+<link rel="icon" type="image/png" href="/icon.png">
+</head>
+<body>
+
+<div id="scene">
+  <div id="bg-layer"></div>
+  <div class="glow"></div>
+  <div id="rain-layer"></div>
+  <div class="skyline">
+    <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+      <rect x="0" y="80" width="60" height="120" fill="#100b13"/>
+      <rect x="70" y="40" width="40" height="160" fill="#100b13"/>
+      <rect x="120" y="100" width="70" height="100" fill="#100b13"/>
+      <rect x="200" y="60" width="50" height="140" fill="#100b13"/>
+      <rect x="260" y="20" width="45" height="180" fill="#100b13"/>
+      <rect x="320" y="90" width="60" height="110" fill="#100b13"/>
+      <rect x="600" y="50" width="55" height="150" fill="#100b13"/>
+      <rect x="670" y="100" width="40" height="100" fill="#100b13"/>
+      <rect x="720" y="30" width="50" height="170" fill="#100b13"/>
+      <rect x="90" y="70" width="4" height="10" fill="#e8b48f" opacity="0.5"/>
+      <rect x="230" y="100" width="4" height="10" fill="#e8b48f" opacity="0.4"/>
+      <rect x="640" y="80" width="4" height="10" fill="#e8b48f" opacity="0.5"/>
+    </svg>
+  </div>
+</div>
+
+<!-- YouTube video plays here, full screen behind the app. -->
+<div id="yt-backdrop" aria-hidden="true">
+  <iframe id="yt-frame" title="YouTube player" allow="autoplay; encrypted-media" tabindex="-1"></iframe>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="logo">lofi<span>.</span>desk</div>
+    <div class="topbar-tools">
+      <div class="clock" id="clock">--:--</div>
+      <button class="settings-btn" id="theme-toggle-btn" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="settings-overlay" id="settings-overlay" aria-hidden="true">
+    <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-header">
+        <h3 id="settings-title">Settings</h3>
+        <button class="close-settings" id="close-settings-btn" aria-label="Close settings">×</button>
+      </div>
+
+      <h4 class="settings-section-title">Theme</h4>
+      <div class="theme-options">
+        <button class="theme-option active" data-theme="default" type="button">
+          <span>Pink Glass</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#f6bfdc,#d8a9f2);"></span>
+        </button>
+        <button class="theme-option" data-theme="midnight" type="button">
+          <span>Midnight</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#a8c2ff,#14233d);"></span>
+        </button>
+        <button class="theme-option" data-theme="cream" type="button">
+          <span>Soft Cream</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#f3d9e7,#e6cfba);"></span>
+        </button>
+        <button class="theme-option" data-theme="sunset" type="button">
+          <span>Sunset</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#ffb39d,#ee8aa9);"></span>
+        </button>
+      </div>
+
+      <h4 class="settings-section-title">Background</h4>
+      <div class="bg-options" id="bg-options"></div>
+      <input type="file" id="bg-file-input" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,.mp4,.webm" multiple hidden />
+      <div class="bg-settings">
+        <label class="bg-check"><input type="checkbox" id="bg-rain" /> Rain on top</label>
+        <label class="bg-dim">Darken <input type="range" id="bg-dim" min="0" max="80" value="35" aria-label="Darken background" /></label>
+      </div>
+      <p class="settings-hint">Images (jpg, png, webp, gif) or looping videos (mp4, webm). A playing YouTube video covers the background.</p>
+
+      <h4 class="settings-section-title">Timer (minutes)</h4>
+      <form class="timer-settings" id="timer-settings">
+        <label>Focus <input type="number" name="focus" min="1" max="180" required /></label>
+        <label>Short break <input type="number" name="short" min="1" max="60" required /></label>
+        <label>Long break <input type="number" name="long" min="1" max="120" required /></label>
+        <label>Rounds before long break <input type="number" name="rounds" min="1" max="12" required /></label>
+        <button type="button" class="link-btn" id="timer-defaults-btn">Reset to 25 / 5 / 15, 4 rounds</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="left-col">
+    <div class="mode-tabs" id="mode-tabs">
+      <button data-mode="focus" class="active">Focus 25</button>
+      <button data-mode="short">Short break 5</button>
+      <button data-mode="long">Long break 15</button>
+    </div>
+
+    <div class="timer-ring-wrap">
+      <svg viewBox="0 0 300 300">
+        <circle class="ring-bg" cx="150" cy="150" r="130"></circle>
+        <circle class="ring-fg" id="ring-fg" cx="150" cy="150" r="130"
+                stroke-dasharray="816.8" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-display" id="timer-display">25:00</div>
+        <div class="timer-mode" id="timer-status">ready when you are</div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn primary" id="start-btn">Start</button>
+      <button class="btn" id="reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="panel" id="music-panel">
+      <div class="panel-header">
+        <h2>MUSIC</h2>
+        <div class="source-tabs" id="source-tabs" role="tablist" aria-label="Music source">
+          <button type="button" role="tab" data-source="local" aria-selected="true" class="active">Local</button>
+          <button type="button" role="tab" data-source="youtube" aria-selected="false">YouTube</button>
+        </div>
+      </div>
+
+      <!-- Local files -->
+      <div class="source-pane" data-source="local" role="tabpanel">
+        <div class="track-label">Now playing <span class="track-counter" id="track-counter">0 / 0</span></div>
+        <div class="track-name" id="local-track-name">No music yet</div>
+        <div class="track-sub" id="local-track-sub">Add audio files from this device. They are not uploaded.</div>
+
+        <input id="music-file-input" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg" multiple />
+
+        <div class="custom-select" id="local-file-select" aria-expanded="false">
+          <button type="button" class="custom-select-trigger" id="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="custom-select-label" id="custom-select-label">No music added yet</span>
+            <span class="custom-select-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="custom-select-menu" id="custom-select-menu" role="listbox" aria-label="Track list">
+            <input type="text" class="custom-select-search" id="custom-select-search" placeholder="Search tracks…" aria-label="Search tracks" />
+            <div class="custom-select-list" id="custom-select-list"></div>
+          </div>
+        </div>
+
+        <audio id="local-audio" preload="auto" hidden></audio>
+
+        <div class="music-controls">
+          <button class="nav" id="prev-btn" aria-label="Previous track"><span aria-hidden="true">‹</span></button>
+          <button class="play" id="play-btn" aria-label="Play">▶</button>
+          <button class="nav" id="next-btn" aria-label="Next track"><span aria-hidden="true">›</span></button>
+          <button class="toggle" id="shuffle-btn" aria-label="Shuffle" aria-pressed="false" title="Shuffle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </button>
+          <button class="toggle" id="repeat-btn" aria-label="Repeat: all" title="Repeat: all">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span class="repeat-one" aria-hidden="true">1</span>
+          </button>
+          <span class="play-label" id="play-label">Paused</span>
+        </div>
+
+        <div class="progress-row">
+          <span class="progress-time" id="current-time">0:00</span>
+          <input type="range" id="progress" min="0" max="0" value="0" step="0.1" aria-label="Song progress" />
+          <span class="progress-time" id="duration">0:00</span>
+        </div>
+      </div>
+
+      <!-- YouTube -->
+      <div class="source-pane" data-source="youtube" role="tabpanel" hidden>
+        <div class="track-label">Now playing <span class="track-counter">YouTube</span></div>
+        <div class="track-name single" id="yt-title">Nothing playing</div>
+        <div class="track-sub" id="yt-sub">Paste a YouTube video, live stream or playlist link</div>
+
+        <form class="yt-link-row" id="yt-form">
+          <input type="text" id="yt-url" placeholder="https://youtu.be/…" aria-label="YouTube link" autocomplete="off" spellcheck="false" />
+          <button type="submit">Play</button>
+        </form>
+
+        <div class="music-controls">
+          <button class="nav" id="yt-prev-btn" aria-label="Previous video in playlist" hidden><span aria-hidden="true">‹</span></button>
+          <button class="play" id="yt-play-btn" aria-label="Play">▶</button>
+          <button class="nav" id="yt-next-btn" aria-label="Next video in playlist" hidden><span aria-hidden="true">›</span></button>
+          <button class="toggle" id="yt-stop-btn" aria-label="Stop video" title="Stop video and show the rain scene">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+          <button class="toggle" id="yt-save-btn" aria-label="Save to list" title="Save to list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
+          </button>
+          <a class="yt-open" id="yt-open-link" href="https://www.youtube.com/" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        </div>
+
+        <div class="track-label yt-saved-label">Saved</div>
+        <ul class="yt-saved" id="yt-saved"></ul>
+      </div>
+
+      <div class="vol-row">
+        <span>Volume</span>
+        <input type="range" id="vol" min="0" max="100" value="35" aria-label="Volume" />
+      </div>
+    </div>
+
+    <div class="panel" id="tasks-panel">
+      <div class="panel-header">
+        <h2>TODAY'S FOCUS</h2>
+        <button type="button" class="link-btn" id="clear-done-btn" hidden>Clear done</button>
+      </div>
+      <div class="task-input-row">
+        <input type="text" id="task-input" placeholder="Add a task… (double-click a task to edit)" />
+        <button id="add-task-btn">Add</button>
+      </div>
+      <ul id="task-list"></ul>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
