@@ -1,9 +1,14 @@
 /* ---------------- Settings storage (localStorage) ----------------
  * Every key starts with "lofi-desk-". Values are JSON, except the theme, which
  * has always been a plain string (getText / setText). Stored data can be old or
- * hand-edited, so callers validate what they read. */
+ * hand-edited, so callers validate what they read. If the browser blocks storage
+ * or it is full, values are kept in memory until the page closes. */
+const unsaved = new Map<string, string>();
+
 export const store = {
   getText(key: string): string | null {
+    const pending = unsaved.get(key);
+    if (pending !== undefined) return pending;
     try {
       return localStorage.getItem(key);
     } catch {
@@ -13,7 +18,10 @@ export const store = {
   setText(key: string, value: string): void {
     try {
       localStorage.setItem(key, value);
-    } catch { /* storage full or blocked: settings just won't persist */ }
+      unsaved.delete(key);
+    } catch {
+      unsaved.set(key, value);
+    }
   },
   get(key: string): unknown {
     const raw = this.getText(key);
