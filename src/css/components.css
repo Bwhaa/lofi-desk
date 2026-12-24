@@ -698,6 +698,9 @@
   .settings-hint { position: relative; z-index: 1; margin-top: 8px; font-size: 11.5px; color: var(--cream-dim); line-height: 1.5; }
   .bg-settings + .settings-hint + .settings-section-title { margin-top: 20px; }
   .settings-hint + .settings-section-title { margin-top: 20px; }
+  .settings-hint:empty { display: none; }
+  .timer-settings + .settings-section-title { margin-top: 20px; }
+  .backup-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
   /* Themes in a 2×2 grid keep the Settings panel short enough to fit without scrolling. */
   .theme-options { grid-template-columns: 1fr 1fr; }
   .theme-option { padding: 12px 14px; }

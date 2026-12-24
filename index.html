@@ -78,7 +78,8 @@
         <label class="bg-check"><input type="checkbox" id="bg-rain" /> Rain on top</label>
         <label class="bg-dim">Darken <input type="range" id="bg-dim" min="0" max="80" value="35" aria-label="Darken background" /></label>
       </div>
-      <p class="settings-hint">Images (jpg, png, webp, gif) or looping videos (mp4, webm). A playing YouTube video covers the background.</p>
+      <p class="settings-hint" id="bg-status" role="status"></p>
+      <p class="settings-hint">Images (jpg, png, webp, gif, avif) or looping videos (mp4, webm).</p>
 
       <h4 class="settings-section-title">Timer (minutes)</h4>
       <form class="timer-settings" id="timer-settings">
@@ -88,6 +89,15 @@
         <label>Rounds before long break <input type="number" name="rounds" min="1" max="12" required /></label>
         <button type="button" class="link-btn" id="timer-defaults-btn">Reset to 25 / 5 / 15, 4 rounds</button>
       </form>
+
+      <h4 class="settings-section-title">Your data</h4>
+      <p class="settings-hint" id="storage-note"></p>
+      <div class="backup-row">
+        <button type="button" class="btn" id="export-btn">Export tasks and settings</button>
+        <button type="button" class="btn" id="import-btn">Import</button>
+        <input type="file" id="import-input" accept=".json,application/json" hidden />
+      </div>
+      <p class="settings-hint" id="backup-status" role="status"></p>
     </div>
   </div>
 

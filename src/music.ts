@@ -1,8 +1,10 @@
 /* ---------------- Local music player ---------------- */
 import { byId, closest } from './dom';
-import { AUDIO_FILES, type LibraryFile, createMemoryLibrary } from './library';
+import { AUDIO_FILES, type LibraryFile, browserLibrary, describeFailure } from './library';
+import { pickNext } from './playlist-rules';
 import { claimAudio, getVolume, onAudioLost, onVolumeChange } from './sources';
 import { store } from './store';
+import { updateStorageNote } from './backup';
 
 const MUSIC_PREFS_KEY = 'lofi-desk-music';
 const REPEAT_MODES = ['all', 'one', 'off'] as const;
@@ -32,7 +34,7 @@ const progressSlider = byId('progress', HTMLInputElement);
 const currentTimeLabel = byId('current-time', HTMLElement);
 const durationLabel = byId('duration', HTMLElement);
 
-const library = createMemoryLibrary(AUDIO_FILES);
+const library = browserLibrary(AUDIO_FILES, 'music');
 const saved = store.getObject(MUSIC_PREFS_KEY);
 const prefs = {
   track: typeof saved.track === 'string' ? saved.track : null,
@@ -43,6 +45,10 @@ const prefs = {
 let playlist: LibraryFile[] = [];
 let currentIndex = -1;
 let shuffleHistory: number[] = [];
+let played = new Set<number>();
+// Tracks in a row that could not be played, so a list of broken files can't loop forever.
+let failedInARow = 0;
+let advancedByItself = false;
 
 function savePrefs(): void {
   store.set(MUSIC_PREFS_KEY, prefs);
@@ -160,6 +166,7 @@ selectList.addEventListener('click', (event) => {
     return;
   }
   closeSelect();
+  advancedByItself = false;
   selectTrack(index, true);
 });
 
@@ -245,6 +252,7 @@ function selectTrack(index: number, autoplay = false): void {
 
   const wasPlaying = !audio.paused;
   currentIndex = wrapped;
+  played.add(wrapped);
   audio.src = track.url;
   updateTrackDisplay(track.name, 'Ready to play');
   updateTrackCounter();
@@ -256,22 +264,24 @@ function selectTrack(index: number, autoplay = false): void {
   if (autoplay || wasPlaying) play();
 }
 
-function randomOtherIndex(): number {
-  if (playlist.length < 2) return currentIndex;
-  const offset = 1 + Math.floor(Math.random() * (playlist.length - 1));
-  return (currentIndex + offset) % playlist.length;
+function startNewOrder(): void {
+  shuffleHistory = [];
+  played = new Set(currentIndex >= 0 ? [currentIndex] : []);
 }
 
 function goNext(fromEndedTrack = false): void {
-  if (!playlist.length) return;
-  if (prefs.shuffle) {
-    shuffleHistory.push(currentIndex);
-    selectTrack(randomOtherIndex(), fromEndedTrack);
-    return;
-  }
-  const next = currentIndex + 1;
-  if (fromEndedTrack && prefs.repeat === 'off' && next >= playlist.length) return;
-  selectTrack(next, fromEndedTrack);
+  const next = pickNext({
+    count: playlist.length,
+    current: currentIndex,
+    shuffle: prefs.shuffle,
+    repeat: prefs.repeat !== 'off',
+    played,
+  }, fromEndedTrack);
+  if (!next) return;
+  advancedByItself = fromEndedTrack;
+  if (next.newRound) played.clear();
+  if (prefs.shuffle) shuffleHistory.push(currentIndex);
+  selectTrack(next.index, fromEndedTrack);
 }
 
 function goPrevious(): void {
@@ -287,9 +297,9 @@ function goPrevious(): void {
 
 async function loadTracks(preferredName: string | null, autoplay = false): Promise<void> {
   playlist = await library.list();
-  shuffleHistory = [];
+  currentIndex = -1;
+  startNewOrder();
   if (!playlist.length) {
-    currentIndex = -1;
     clearAudio();
     updateTrackCounter();
     updateTrackDisplay(EMPTY_TRACK_NAME, EMPTY_TRACK_HINT);
@@ -310,7 +320,7 @@ async function removeTrack(index: number): Promise<void> {
     await library.remove(track.name);
     playlist = await library.list();
     currentIndex = playlist.findIndex((item) => item.name === currentName);
-    shuffleHistory = [];
+    startNewOrder();
     updateTrackCounter();
     renderPlaylist();
     return;
@@ -320,22 +330,25 @@ async function removeTrack(index: number): Promise<void> {
   const nextTrack = playlist[(index + 1) % playlist.length];
   clearAudio();
   await library.remove(track.name);
+  advancedByItself = false;
   await loadTracks(nextTrack?.name ?? null, wasPlaying);
 }
 
 async function addTracks(files: File[]): Promise<void> {
-  const audioFiles = files.filter((file) => AUDIO_FILES.test(file.name));
-  const first = audioFiles[0];
+  const first = files[0];
   if (!first) return;
 
+  const previous = playlist[currentIndex]?.name ?? null;
   updateTrackDisplay(first.name, 'Adding…');
-  try {
-    // The saved name can differ from the original ("song (2).mp3") if the name was taken.
-    const [savedName] = await library.save(audioFiles);
-    await loadTracks(savedName ?? first.name, true);
-  } catch {
-    updateTrackDisplay('Couldn’t add music', 'The selected files could not be read');
-  }
+  const result = await library.save(files);
+  const added = result.saved[0];
+  if (added) await loadTracks(added, true);
+  else if (playlist.length) updateTrackDisplay(previous ?? '', '');
+  else updateTrackDisplay(EMPTY_TRACK_NAME, EMPTY_TRACK_HINT);
+
+  const failure = describeFailure(result);
+  if (failure) trackSub.textContent = failure;
+  void updateStorageNote();
 }
 
 fileInput.addEventListener('change', () => {
@@ -349,7 +362,16 @@ audio.addEventListener('play', () => {
   setPlayState(true);
   claimAudio('local');
 });
+audio.addEventListener('playing', () => { failedInARow = 0; });
 audio.addEventListener('pause', () => setPlayState(false));
+audio.addEventListener('error', () => {
+  if (!audio.hasAttribute('src')) return;
+  setPlayState(false);
+  trackSub.textContent = 'This file can’t be played in this browser';
+  failedInARow++;
+  // Only skip ahead when the playlist got here by itself.
+  if (advancedByItself && failedInARow < playlist.length) goNext(true);
+});
 audio.addEventListener('loadedmetadata', updateProgress);
 audio.addEventListener('timeupdate', updateProgress);
 audio.addEventListener('ended', () => {
@@ -378,7 +400,7 @@ nextBtn.addEventListener('click', () => goNext());
 
 shuffleBtn.addEventListener('click', () => {
   prefs.shuffle = !prefs.shuffle;
-  shuffleHistory = [];
+  startNewOrder();
   savePrefs();
   renderModeButtons();
 });

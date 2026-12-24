@@ -2,8 +2,9 @@
  * Lists the visitor's own files in Settings and shows the chosen one behind the
  * app. A playing YouTube video still covers it (see #yt-backdrop). */
 import { byId, closest } from './dom';
-import { BACKGROUND_FILES, type LibraryFile, createMemoryLibrary } from './library';
+import { BACKGROUND_FILES, type LibraryFile, browserLibrary, describeFailure } from './library';
 import { store } from './store';
+import { updateStorageNote } from './backup';
 
 const BACKGROUND_KEY = 'lofi-desk-background';
 const VIDEO_BACKGROUND = /\.(mp4|webm)$/i;
@@ -15,7 +16,9 @@ const bgFileInput = byId('bg-file-input', HTMLInputElement);
 const bgRainToggle = byId('bg-rain', HTMLInputElement);
 const bgDimSlider = byId('bg-dim', HTMLInputElement);
 
-const library = createMemoryLibrary(BACKGROUND_FILES);
+const bgStatus = byId('bg-status', HTMLElement);
+
+const library = browserLibrary(BACKGROUND_FILES, 'backgrounds');
 const saved = store.getObject(BACKGROUND_KEY);
 const prefs = {
   name: typeof saved.name === 'string' ? saved.name : null,
@@ -129,7 +132,12 @@ function selectBackground(name: string | undefined): void {
 
 async function removeBackground(name: string): Promise<void> {
   if (!window.confirm(`Remove "${name}" from your backgrounds?`)) return;
-  await library.remove(name);
+  try {
+    await library.remove(name);
+  } catch {
+    bgStatus.textContent = `Couldn’t remove “${name}”. Please try again.`;
+    return;
+  }
   if (prefs.name === name) {
     prefs.name = null;
     savePrefs();
@@ -138,12 +146,16 @@ async function removeBackground(name: string): Promise<void> {
 }
 
 async function addBackgrounds(files: File[]): Promise<void> {
-  const [firstName] = await library.save(files);
+  bgStatus.textContent = 'Adding…';
+  const result = await library.save(files);
+  bgStatus.textContent = describeFailure(result) ?? '';
+  const firstName = result.saved[0];
   if (!firstName) return;
   // Show the first newly added file right away.
   prefs.name = firstName;
   savePrefs();
   await loadBackgrounds();
+  void updateStorageNote();
 }
 
 bgOptions.addEventListener('click', (event) => {
@@ -167,7 +179,7 @@ bgOptions.addEventListener('keydown', (event) => {
 bgFileInput.addEventListener('change', () => {
   const files = [...(bgFileInput.files ?? [])];
   bgFileInput.value = '';
-  void addBackgrounds(files);
+  if (files.length) void addBackgrounds(files);
 });
 
 bgRainToggle.checked = prefs.rain;
