@@ -20,9 +20,10 @@
 - YouTube ยังเล่นเต็มจอหลังแผง ซึ่งขัดกฎ YouTube ห้ามเปิดสาธารณะก่อนจบขั้น 5
 
 ## CI/CD
-- `.github/workflows/ci.yml` เขียนแล้ว แต่ยังไม่เคยรันบน GitHub
-- ยังไม่มี remote: รอเจ้าของเลือกว่า repo เป็น private หรือ public
-- GitHub CLI ล็อกอินแล้ว แต่ token ไม่มีสิทธิ์ `workflow` จึงอาจ push ไฟล์ CI ผ่าน https ไม่ได้ แก้ด้วย `gh auth refresh -s workflow`
+- GitHub: `Bwhaa/lofi-desk` (public) CI รันเมื่อเปิด PR หรือ push เข้า `main`
+- งานขั้น 1-2 อยู่ใน PR จาก `web` เข้า `main`
+- repo เป็น public: ใช้อีเมล noreply ของ GitHub ใน commit (ตั้งไว้ใน git config ของโปรเจคแล้ว) และอย่าเขียนข้อมูลส่วนตัวลง memory-bank
+- การขึ้นเว็บอัตโนมัติยังไม่ได้ทำ → ขั้น 7
 
 ## ทดสอบล่าสุด
 - `npm run check` ผ่าน (test 20 ข้อ)
