@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.wrangler/
+*.log
+
+# Personal music must never be committed or published
+mp3/
+music/
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg

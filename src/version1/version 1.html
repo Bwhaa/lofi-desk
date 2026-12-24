@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lofi Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #26152a;
+    --bg-2: #160d1c;
+    --bg-deep: #160d1c;
+    --panel: rgba(255, 214, 244, 0.12);
+    --panel-solid: rgba(72, 35, 78, 0.72);
+    --panel-line: rgba(255, 239, 252, 0.22);
+    --peach: #f3b7ed;
+    --peach-dim: #c78bd0;
+    --sage: #d9b9e5;
+    --cream: #fff4fc;
+    --cream-dim: #d8bfd7;
+    --text-strong: #fff4fc;
+    --text-soft: #d8bfd7;
+    --input-active: rgba(255, 190, 239, 0.14);
+    --accent-1: #f5b8ed;
+    --accent-2: #c995ed;
+    --accent-3: #ffd0f3;
+    --accent-strong: #321537;
+    --rain: rgba(255, 190, 239, 0.22);
+    --scene-1: rgba(255, 183, 233, 0.34);
+    --scene-2: rgba(171, 126, 239, 0.20);
+    --scene-3: #170d1d;
+    --scene-4: #28152d;
+    --scene-5: #21152f;
+    --input-glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-ambient: rgba(255, 190, 239, 0.18);
+    --glass-sheen: rgba(255, 255, 255, 0.14);
+    --glass-shadow: rgba(9, 4, 15, 0.28);
+  }
+
+  body[data-theme="default"] {
+    --bg: #26152a;
+    --bg-2: #160d1c;
+    --bg-deep: #160d1c;
+    --panel: rgba(255, 214, 244, 0.12);
+    --panel-solid: rgba(72, 35, 78, 0.72);
+    --panel-line: rgba(255, 239, 252, 0.22);
+    --peach: #f3b7ed;
+    --peach-dim: #c78bd0;
+    --sage: #d9b9e5;
+    --cream: #fff4fc;
+    --cream-dim: #d8bfd7;
+    --text-strong: #fff4fc;
+    --text-soft: #d8bfd7;
+    --input-active: rgba(255, 190, 239, 0.14);
+    --accent-1: #f5b8ed;
+    --accent-2: #c995ed;
+    --accent-3: #ffd0f3;
+    --accent-strong: #321537;
+    --rain: rgba(255, 190, 239, 0.22);
+    --scene-1: rgba(255, 183, 233, 0.34);
+    --scene-2: rgba(171, 126, 239, 0.20);
+    --scene-3: #170d1d;
+    --scene-4: #28152d;
+    --scene-5: #21152f;
+    --input-glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-ambient: rgba(255, 190, 239, 0.18);
+    --glass-sheen: rgba(255, 255, 255, 0.14);
+    --glass-shadow: rgba(9, 4, 15, 0.28);
+  }
+
+  body[data-theme="midnight"] {
+    --bg: #0c1220;
+    --bg-2: #131b2e;
+    --bg-deep: #090d17;
+    --panel: rgba(162, 186, 255, 0.10);
+    --panel-solid: rgba(19, 28, 42, 0.88);
+    --panel-line: rgba(194, 218, 255, 0.28);
+    --peach: #d1ddff;
+    --peach-dim: #9bb0eb;
+    --sage: #c7d6ff;
+    --cream: #edf4ff;
+    --cream-dim: #afc4f2;
+    --text-strong: #edf4ff;
+    --text-soft: #afc4f2;
+    --input-active: rgba(156, 179, 255, 0.18);
+    --accent-1: #b8cbff;
+    --accent-2: #8aa4ff;
+    --accent-3: #dfe8ff;
+    --accent-strong: #091522;
+    --rain: rgba(147, 182, 255, 0.24);
+    --scene-1: rgba(118, 150, 255, 0.30);
+    --scene-2: rgba(76, 95, 160, 0.18);
+    --scene-3: #0a101b;
+    --scene-4: #111b2d;
+    --scene-5: #18253d;
+    --input-glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-ambient: rgba(154, 175, 255, 0.18);
+    --glass-sheen: rgba(255, 255, 255, 0.12);
+    --glass-shadow: rgba(2, 6, 12, 0.36);
+  }
+
+  body[data-theme="cream"] {
+    --bg: #f6eee7;
+    --bg-2: #efe3d9;
+    --bg-deep: #e4d3c8;
+    --panel: rgba(255, 255, 255, 0.46);
+    --panel-solid: rgba(255, 255, 255, 0.84);
+    --panel-line: rgba(101, 79, 76, 0.18);
+    --peach: #d783a7;
+    --peach-dim: #ba6f96;
+    --sage: #8f7280;
+    --cream: #2d1e26;
+    --cream-dim: #6f4f5d;
+    --text-strong: #2d1e26;
+    --text-soft: #6f4f5d;
+    --input-active: rgba(215, 131, 167, 0.14);
+    --accent-1: #d783a7;
+    --accent-2: #ba6f96;
+    --accent-3: #f7dce8;
+    --accent-strong: #2d1e26;
+    --rain: rgba(214, 151, 185, 0.22);
+    --scene-1: rgba(239, 188, 209, 0.36);
+    --scene-2: rgba(204, 171, 154, 0.18);
+    --scene-3: #f5eee6;
+    --scene-4: #ebdfd5;
+    --scene-5: #f2e5de;
+    --input-glass-bg: rgba(255, 255, 255, 0.36);
+    --glass-ambient: rgba(215, 131, 167, 0.15);
+    --glass-sheen: rgba(255, 255, 255, 0.5);
+    --glass-shadow: rgba(72, 31, 43, 0.12);
+  }
+
+  body[data-theme="sunset"] {
+    --bg: #2e1225;
+    --bg-2: #1d0f21;
+    --bg-deep: #120a15;
+    --panel: rgba(255, 206, 194, 0.10);
+    --panel-solid: rgba(91, 45, 59, 0.72);
+    --panel-line: rgba(255, 233, 234, 0.20);
+    --peach: #ffc0b1;
+    --peach-dim: #ea8f9d;
+    --sage: #f5d2d7;
+    --cream: #fff2f3;
+    --cream-dim: #e6b4c2;
+    --text-strong: #fff2f3;
+    --text-soft: #e6b4c2;
+    --input-active: rgba(255, 170, 162, 0.18);
+    --accent-1: #ffc0b1;
+    --accent-2: #ea8f9d;
+    --accent-3: #ffe2d9;
+    --accent-strong: #301525;
+    --rain: rgba(255, 174, 161, 0.20);
+    --scene-1: rgba(255, 167, 188, 0.30);
+    --scene-2: rgba(237, 112, 122, 0.24);
+    --scene-3: #1a0d19;
+    --scene-4: #2d1226;
+    --scene-5: #3a2639;
+    --input-glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-ambient: rgba(255, 170, 162, 0.18);
+    --glass-sheen: rgba(255, 255, 255, 0.14);
+    --glass-shadow: rgba(18, 5, 15, 0.32);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+
+  h1, h2, .timer-display, .logo {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  /* ---------- Ambient window scene (background) ---------- */
+  #scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 700px 520px at 78% -8%, var(--scene-1) 0%, transparent 68%),
+      radial-gradient(ellipse 560px 420px at 8% 75%, var(--scene-2) 0%, transparent 72%),
+      linear-gradient(135deg, var(--scene-3) 0%, var(--scene-4) 48%, var(--scene-5) 100%);
+  }
+
+  #scene .glow {
+    position: absolute;
+    top: -120px; right: -100px;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,184,232,0.32) 0%, rgba(190,135,240,0) 70%);
+    filter: blur(10px);
+  }
+
+  .rain-drop {
+    position: absolute;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--rain), transparent);
+    top: -50px;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh); }
+  }
+
+  .skyline {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 30vh;
+    background: linear-gradient(180deg, transparent 0%, rgba(20,10,26,0.78) 100%);
+  }
+  .skyline svg { position: absolute; bottom: 0; width: 100%; height: 100%; opacity: 0.55; }
+
+  /* ---------- Layout ---------- */
+  .app {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    min-width: 940px;
+    min-height: 700px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 32px 36px;
+    overflow: hidden;
+  }
+
+  header.topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: -6px;
+  }
+  .topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .logo { font-size: 20px; font-weight: 600; letter-spacing: 0.2px; color: var(--cream); }
+  .logo span { color: var(--peach); }
+  .clock { font-family: 'Space Grotesk'; font-size: 15px; color: var(--cream-dim); }
+  .settings-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--panel-line);
+    background: var(--input-glass-bg); color: var(--cream); cursor: pointer;
+    font-size: 16px; display: grid; place-items: center; transition: 0.15s ease;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+  .settings-btn:hover { border-color: var(--peach); background: var(--input-active); }
+
+  .settings-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 8, 17, 0.54);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 24px;
+  }
+  .settings-overlay.open { display: flex; }
+  .settings-panel {
+    width: min(520px, 92vw);
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 28px;
+    box-shadow:
+      0 12px 36px var(--glass-ambient),
+      0 18px 45px var(--glass-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(30, 10, 42, 0.08);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    padding: 24px 22px 18px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .settings-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: 42%;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--glass-sheen), transparent 72%);
+  }
+  .settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .settings-header h3 {
+    font-size: 18px; font-weight: 600; color: var(--cream); font-family: 'Space Grotesk', sans-serif;
+  }
+  .close-settings {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--panel-line);
+    background: rgba(255,255,255,0.04); color: var(--cream); cursor: pointer; font-size: 18px;
+  }
+  .theme-options {
+    display: grid; gap: 10px;
+  }
+  .theme-option {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
+    text-align: left; border: 1px solid var(--panel-line); background: var(--input-glass-bg);
+    color: var(--cream); border-radius: 14px; padding: 14px 16px; cursor: pointer; font-size: 14px;
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 18px var(--glass-shadow);
+    transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.2s;
+  }
+  .theme-option.active {
+    border-color: var(--peach);
+    background: var(--input-active);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,255,255,0.05), 0 0 18px var(--glass-ambient);
+  }
+  .theme-option:hover { border-color: var(--peach); }
+  .theme-option:active { transform: scale(0.99); }
+  .theme-swatch {
+    width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.45);
+  }
+
+  /* ---------- Left column: timer ---------- */
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+  }
+
+  .timer-ring-wrap {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timer-ring-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 380px;
+    height: 380px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, var(--glass-ambient) 0%, rgba(255,255,255,0.04) 42%, transparent 72%);
+    filter: blur(40px);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .timer-ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); z-index: 1; }
+  .ring-bg { fill: none; stroke: var(--panel-line); stroke-width: 6; }
+  .ring-fg {
+    fill: none; stroke: var(--peach); stroke-width: 6; stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+    filter: drop-shadow(0 0 8px var(--glass-ambient));
+  }
+
+  .timer-center { text-align: center; }
+  .timer-display { font-size: 56px; font-weight: 600; letter-spacing: 1px; }
+  .timer-mode { font-size: 13px; color: var(--cream-dim); margin-top: 4px; letter-spacing: 0.5px; }
+
+  .timer-controls { display: flex; gap: 12px; }
+  .btn {
+    font-family: 'Inter';
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-line);
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: var(--cream);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .btn:hover {
+    background: var(--input-active);
+    border-color: var(--peach);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: var(--accent-strong);
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 8px 22px var(--glass-ambient), inset 0 1px 0 rgba(255,255,255,0.3);
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); }
+
+  .mode-tabs { display: flex; gap: 8px; font-size: 12.5px; }
+  .mode-tabs button {
+    background: rgba(255,255,255,0.02); border: 1px solid transparent; color: var(--cream-dim);
+    cursor: pointer; padding: 5px 10px; border-radius: 9px;
+    font-family: 'Inter';
+    backdrop-filter: blur(8px) saturate(110%);
+    -webkit-backdrop-filter: blur(8px) saturate(110%);
+    transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.2s;
+  }
+  .mode-tabs button.active {
+    background: var(--input-active);
+    border: 1px solid var(--panel-line);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 0 18px var(--glass-ambient), 0 8px 20px var(--glass-shadow);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    color: var(--cream);
+  }
+
+  /* ---------- Right column ---------- */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), var(--panel);
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 24px;
+    padding: 20px 22px;
+    box-shadow:
+      0 8px 26px rgba(8, 8, 18, 0.18),
+      0 18px 40px var(--glass-shadow),
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      inset 0 -1px 0 rgba(17, 10, 22, 0.12),
+      inset 0 0 0 1px rgba(255,255,255,0.05);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: 42%;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--glass-sheen), transparent 72%);
+  }
+
+  .panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .panel h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sage);
+    letter-spacing: 0.4px;
+    margin-bottom: 14px;
+  }
+
+  /* Tasks */
+  #music-panel {
+    flex: 0 0 424px;
+    height: 424px;
+    min-height: 424px;
+  }
+  #tasks-panel {
+    flex: 0 0 180px;
+    height: 180px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .task-input-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .task-input-row input {
+    flex: 1;
+    min-width: 0;
+    background: var(--input-glass-bg);
+    border: 1px solid var(--panel-line);
+    border-radius: 9px;
+    padding: 9px 12px;
+    color: var(--cream);
+    font-family: 'Inter';
+    font-size: 14px;
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+  .task-input-row input:focus { outline: none; border-color: var(--peach-dim); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10); }
+  .task-input-row button {
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--accent-strong); border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    border-radius: 9px; padding: 0 16px; font-weight: 600; cursor: pointer; font-family: 'Inter'; font-size: 14px;
+  }
+
+  #task-list {
+    list-style: none;
+    min-height: 0;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+  }
+  #task-list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 9px;
+    font-size: 14px; color: var(--cream);
+    border: 1px solid transparent;
+  }
+  #task-list li:hover { border-color: var(--panel-line); }
+  #task-list li.done { color: var(--cream-dim); text-decoration: line-through; }
+  #task-list li .dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 1.5px solid var(--peach-dim); flex-shrink: 0; cursor: pointer;
+  }
+  #task-list li.done .dot { background: var(--sage); border-color: var(--sage); }
+  #task-list li .task-text { flex: 1; cursor: pointer; }
+  #task-list li .del { color: var(--cream-dim); cursor: pointer; opacity: 0; font-size: 13px; }
+  #task-list li:hover .del { opacity: 0.7; }
+  #task-list li .del:hover { opacity: 1; color: var(--peach); }
+
+  /* Music */
+  #music-panel .track-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 6px;
+  }
+  #music-panel .track-counter {
+    display: inline-block;
+    margin: 2px 0 10px;
+    padding: 5px 10px;
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    background: var(--input-active);
+    color: var(--peach);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  #music-panel .track-name {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--cream);
+    min-width: 0;
+    height: 49px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  #music-panel .track-sub {
+    font-size: 12.5px;
+    color: var(--cream-dim);
+    margin-top: 6px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .music-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .music-controls button {
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--panel-line); color: var(--peach);
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  }
+  .music-controls button.nav {
+    width: 38px; height: 38px; font-size: 13px; background: rgba(255, 255, 255, 0.04);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1;
+    padding-bottom: 3px;
+  }
+  .music-controls button.play { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: var(--accent-1); color: var(--accent-strong); width: 44px; height: 44px; font-size: 17px; }
+  .music-controls button:hover { background: var(--input-active); border-color: var(--peach); color: var(--cream); }
+  .music-controls button.play:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); color: var(--accent-strong); }
+  .music-controls button:active { transform: scale(0.94); }
+  .progress-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .progress-time {
+    font-size: 10.5px;
+    color: var(--cream-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-time:last-child { text-align: right; }
+  #progress {
+    width: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .vol-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .vol-row span { flex: 0 0 48px; font-size: 11.5px; color: var(--cream-dim); }
+  input[type="range"] { flex: 1; accent-color: var(--peach); }
+  #music-file-input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    background: var(--input-glass-bg) !important;
+    color: var(--cream) !important;
+    border-color: var(--panel-line) !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    padding: 0 12px !important;
+    height: 42px;
+    min-height: 42px;
+    line-height: 40px;
+  }
+  #music-file-input::file-selector-button {
+    margin: 0 12px 0 -12px;
+    height: 40px;
+    padding: 0 13px;
+    border: 0;
+    border-right: 1px solid var(--panel-line);
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    color: var(--accent-strong);
+    font-family: 'Inter';
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 9px 0 0 9px;
+    line-height: 40px;
+  }
+  #music-file-input::file-selector-button:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); }
+  #music-file-input::placeholder,
+  #music-file-input::-webkit-file-upload-button {
+    color: inherit;
+  }
+  .custom-select {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 10px;
+    z-index: 12;
+  }
+  .custom-select-trigger {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 42px;
+    height: 42px;
+    overflow: hidden;
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--input-glass-bg);
+    color: var(--text-strong);
+    padding: 10px 12px;
+    font-family: 'Inter';
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 24px rgba(15, 7, 19, 0.12);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    text-align: left;
+  }
+  .custom-select-trigger:focus {
+    outline: none;
+    border-color: var(--peach-dim);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .custom-select-trigger[disabled] {
+    cursor: default;
+    opacity: 0.8;
+  }
+  .custom-select-label {
+    flex: 1;
+    min-width: 0;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .custom-select-chevron {
+    color: var(--peach);
+    font-size: 12px;
+    line-height: 1;
+    transform: rotate(0deg);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+  .custom-select.open .custom-select-chevron {
+    transform: rotate(180deg);
+  }
+  .custom-select-menu {
+    position: fixed;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    background: var(--panel-solid);
+    border: 1px solid var(--panel-line);
+    border-radius: 16px;
+    box-shadow:
+      0 12px 28px var(--glass-ambient),
+      0 18px 40px var(--glass-shadow),
+      inset 0 1px 0 rgba(255,255,255,0.18),
+      inset 0 -1px 0 rgba(30, 10, 42, 0.08);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    overflow: hidden;
+    z-index: 120;
+    height: min(320px, 48vh);
+    max-height: min(320px, 48vh);
+  }
+  .custom-select-menu::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: 42%;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--glass-sheen), transparent 72%);
+  }
+  .custom-select-menu.is-open {
+    display: flex;
+  }
+  .custom-select-search {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 100%;
+    border: 1px solid var(--panel-line);
+    border-radius: 10px;
+    background: var(--input-glass-bg);
+    color: var(--text-strong);
+    padding: 9px 10px;
+    font-size: 13px;
+    font-family: 'Inter';
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .custom-select-search::placeholder { color: var(--text-soft); }
+  .custom-select-search:focus {
+    outline: none;
+    border-color: var(--peach-dim);
+  }
+  .custom-select-list {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: none;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .custom-select-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: transparent;
+    color: var(--text-strong);
+    text-align: left;
+    font-family: 'Inter';
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .custom-select-option:hover,
+  .custom-select-option:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
+    outline: none;
+  }
+  .custom-select-option.is-active {
+    background: var(--input-active);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .custom-select-option.is-active .custom-select-track-name {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+  .custom-select-track-name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .custom-select-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--peach);
+    box-shadow: 0 0 10px var(--glass-ambient);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    flex-shrink: 0;
+  }
+  .custom-select-option.is-active .custom-select-indicator {
+    opacity: 1;
+  }
+  .custom-select-empty {
+    position: relative;
+    z-index: 1;
+    padding: 10px 8px;
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--panel-line); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    html, body { overflow: auto; }
+    .app {
+      height: auto;
+      min-height: 100vh;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      padding: 24px 18px;
+      overflow: visible;
+    }
+    .left-col { min-height: 520px; }
+    #tasks-panel { min-height: 260px; }
+  }
+
+  @media (max-width: 560px) {
+    .app { padding: 18px 12px; gap: 20px; }
+    .topbar { min-width: 0; }
+    .logo { font-size: 18px; }
+    .clock { font-size: 13px; }
+    .mode-tabs { flex-wrap: wrap; justify-content: center; }
+    .timer-ring-wrap { width: min(270px, 82vw); height: min(270px, 82vw); }
+    .timer-display { font-size: clamp(40px, 14vw, 52px); }
+    .timer-controls { flex-wrap: wrap; justify-content: center; }
+    .panel { padding: 18px 14px; border-radius: 20px; }
+    .task-input-row { min-width: 0; }
+    .task-input-row button { flex: 0 0 auto; padding: 0 13px; }
+    .music-controls { flex-wrap: wrap; }
+    #play-label { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div class="glow"></div>
+  <div id="rain-layer"></div>
+  <div class="skyline">
+    <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+      <rect x="0" y="80" width="60" height="120" fill="#100b13"/>
+      <rect x="70" y="40" width="40" height="160" fill="#100b13"/>
+      <rect x="120" y="100" width="70" height="100" fill="#100b13"/>
+      <rect x="200" y="60" width="50" height="140" fill="#100b13"/>
+      <rect x="260" y="20" width="45" height="180" fill="#100b13"/>
+      <rect x="320" y="90" width="60" height="110" fill="#100b13"/>
+      <rect x="600" y="50" width="55" height="150" fill="#100b13"/>
+      <rect x="670" y="100" width="40" height="100" fill="#100b13"/>
+      <rect x="720" y="30" width="50" height="170" fill="#100b13"/>
+      <rect x="90" y="70" width="4" height="10" fill="#e8b48f" opacity="0.5"/>
+      <rect x="230" y="100" width="4" height="10" fill="#e8b48f" opacity="0.4"/>
+      <rect x="640" y="80" width="4" height="10" fill="#e8b48f" opacity="0.5"/>
+    </svg>
+  </div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="logo">lofi<span>.</span>desk</div>
+    <div class="topbar-tools">
+      <div class="clock" id="clock">--:--</div>
+      <button class="settings-btn" id="theme-toggle-btn" aria-label="Theme settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="settings-overlay" id="settings-overlay" aria-hidden="true">
+    <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-header">
+        <h3 id="settings-title">Settings</h3>
+        <button class="close-settings" id="close-settings-btn" aria-label="Close settings">×</button>
+      </div>
+      <div class="theme-options">
+        <button class="theme-option active" data-theme="default" type="button">
+          <span>Pink Glass</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#f6bfdc,#d8a9f2);"></span>
+        </button>
+        <button class="theme-option" data-theme="midnight" type="button">
+          <span>Midnight</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#a8c2ff,#14233d);"></span>
+        </button>
+        <button class="theme-option" data-theme="cream" type="button">
+          <span>Soft Cream</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#f3d9e7,#e6cfba);"></span>
+        </button>
+        <button class="theme-option" data-theme="sunset" type="button">
+          <span>Sunset</span>
+          <span class="theme-swatch" style="background:linear-gradient(135deg,#ffb39d,#ee8aa9);"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="left-col">
+    <div class="mode-tabs" id="mode-tabs">
+      <button data-mode="focus" class="active">Focus 25</button>
+      <button data-mode="short">Short break 5</button>
+      <button data-mode="long">Long break 15</button>
+    </div>
+
+    <div class="timer-ring-wrap">
+      <svg viewBox="0 0 300 300">
+        <circle class="ring-bg" cx="150" cy="150" r="130"></circle>
+        <circle class="ring-fg" id="ring-fg" cx="150" cy="150" r="130"
+                stroke-dasharray="816.8" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-display" id="timer-display">25:00</div>
+        <div class="timer-mode" id="timer-status">ready when you are</div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="btn primary" id="start-btn">Start</button>
+      <button class="btn" id="reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="panel" id="music-panel">
+      <h2>LOCAL MP3</h2>
+
+      <div class="track-label">Now playing</div>
+      <div class="track-counter" id="track-counter">0 / 0</div>
+      <div class="track-name" id="local-track-name">No MP3 loaded</div>
+      <div class="track-sub" id="local-track-sub">Choose a file below or put mp3 files in the mp3 folder first</div>
+
+      <input id="music-file-input" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg" multiple style="width:100%; margin-top:12px; background:var(--bg-deep); color:var(--cream); border:1px solid var(--panel-line); border-radius:8px; padding:9px 10px; font-family:'Inter';" />
+
+      <div class="custom-select" id="local-file-select" aria-expanded="false">
+        <button type="button" class="custom-select-trigger" id="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="custom-select-label" id="custom-select-label">No local music found</span>
+          <span class="custom-select-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="custom-select-menu" id="custom-select-menu" role="listbox" aria-label="Track list">
+          <input type="text" class="custom-select-search" id="custom-select-search" placeholder="Search tracks…" aria-label="Search tracks" />
+          <div class="custom-select-list" id="custom-select-list"></div>
+        </div>
+      </div>
+
+      <audio id="local-audio" preload="auto" style="display:none"></audio>
+
+      <div class="music-controls" style="margin-top:16px;">
+        <button class="nav" id="prev-btn" aria-label="Previous track"><span aria-hidden="true">‹</span></button>
+        <button class="play" id="play-btn">▶</button>
+        <button class="nav" id="next-btn" aria-label="Next track"><span aria-hidden="true">›</span></button>
+        <span id="play-label" style="font-size:13px;color:var(--cream-dim);">Paused</span>
+      </div>
+
+      <div class="progress-row">
+        <span class="progress-time" id="current-time">0:00</span>
+        <input type="range" id="progress" min="0" max="0" value="0" step="0.1" aria-label="Song progress" />
+        <span class="progress-time" id="duration">0:00</span>
+      </div>
+
+      <div class="vol-row">
+        <span>Volume</span>
+        <input type="range" id="vol" min="0" max="100" value="35" />
+      </div>
+
+    </div>
+
+    <div class="panel" id="tasks-panel">
+      <h2>TODAY'S FOCUS</h2>
+      <div class="task-input-row">
+        <input type="text" id="task-input" placeholder="" />
+        <button id="add-task-btn">Add</button>
+      </div>
+      <ul id="task-list"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- Theme ---------------- */
+const THEME_KEY = 'lofi-desk-theme';
+const settingsOverlay = document.getElementById('settings-overlay');
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const closeSettingsBtn = document.getElementById('close-settings-btn');
+const themeOptions = [...document.querySelectorAll('.theme-option')];
+
+function applyTheme(themeName) {
+  const name = themeName || 'default';
+  document.body.dataset.theme = name;
+  localStorage.setItem(THEME_KEY, name);
+
+  themeOptions.forEach((option) => {
+    const active = option.dataset.theme === name;
+    option.classList.toggle('active', active);
+  });
+}
+
+function openSettings() {
+  settingsOverlay.classList.add('open');
+  settingsOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function closeSettings() {
+  settingsOverlay.classList.remove('open');
+  settingsOverlay.setAttribute('aria-hidden', 'true');
+}
+
+const savedTheme = localStorage.getItem(THEME_KEY) || 'default';
+applyTheme(savedTheme);
+
+themeToggleBtn.addEventListener('click', () => {
+  openSettings();
+});
+
+closeSettingsBtn.addEventListener('click', () => {
+  closeSettings();
+});
+
+themeOptions.forEach((button) => {
+  button.addEventListener('click', () => {
+    applyTheme(button.dataset.theme);
+    closeSettings();
+  });
+});
+
+settingsOverlay.addEventListener('click', (event) => {
+  if (event.target === settingsOverlay) {
+    closeSettings();
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeSettings();
+  }
+});
+
+/* ---------------- Clock ---------------- */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+updateClock();
+setInterval(updateClock, 1000 * 15);
+
+/* ---------------- Rain ---------------- */
+const rainLayer = document.getElementById('rain-layer');
+const DROP_COUNT = 60;
+for (let i = 0; i < DROP_COUNT; i++) {
+  const d = document.createElement('div');
+  d.className = 'rain-drop';
+  const left = Math.random() * 100;
+  const height = 40 + Math.random() * 60;
+  const duration = 1.4 + Math.random() * 1.6;
+  const delay = Math.random() * 3;
+  d.style.left = left + 'vw';
+  d.style.height = height + 'px';
+  d.style.animationDuration = duration + 's';
+  d.style.animationDelay = delay + 's';
+  rainLayer.appendChild(d);
+}
+
+/* ---------------- Timer ---------------- */
+const MODES = {
+  focus: { label: 'time to focus', minutes: 25 },
+  short: { label: 'short break', minutes: 5 },
+  long:  { label: 'long break', minutes: 15 },
+};
+let currentMode = 'focus';
+let totalSeconds = MODES.focus.minutes * 60;
+let remaining = totalSeconds;
+let running = false;
+let intervalId = null;
+
+const display = document.getElementById('timer-display');
+const statusEl = document.getElementById('timer-status');
+const ring = document.getElementById('ring-fg');
+const CIRCUMFERENCE = 2 * Math.PI * 130;
+const startBtn = document.getElementById('start-btn');
+const resetBtn = document.getElementById('reset-btn');
+const modeTabs = document.getElementById('mode-tabs');
+
+function formatTime(s) {
+  const m = Math.floor(s / 60).toString().padStart(2, '0');
+  const sec = (s % 60).toString().padStart(2, '0');
+  return m + ':' + sec;
+}
+
+function renderTimer() {
+  display.textContent = formatTime(remaining);
+  const progress = 1 - remaining / totalSeconds;
+  ring.setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(1));
+  ring.setAttribute('stroke-dashoffset', (CIRCUMFERENCE * progress).toFixed(1));
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  totalSeconds = MODES[mode].minutes * 60;
+  remaining = totalSeconds;
+  running = false;
+  clearInterval(intervalId);
+  startBtn.textContent = 'Start';
+  statusEl.textContent = 'ready when you are';
+  [...modeTabs.children].forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+  renderTimer();
+}
+
+function tick() {
+  if (remaining > 0) {
+    remaining--;
+    renderTimer();
+  }
+  if (remaining === 0) {
+    clearInterval(intervalId);
+    running = false;
+    startBtn.textContent = 'Start';
+    statusEl.textContent = 'session complete';
+  }
+}
+
+startBtn.addEventListener('click', () => {
+  running = !running;
+  if (running) {
+    startBtn.textContent = 'Pause';
+    statusEl.textContent = MODES[currentMode].label;
+    intervalId = setInterval(tick, 1000);
+  } else {
+    startBtn.textContent = 'Start';
+    statusEl.textContent = 'paused';
+    clearInterval(intervalId);
+  }
+});
+
+resetBtn.addEventListener('click', () => setMode(currentMode));
+
+modeTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (btn) setMode(btn.dataset.mode);
+});
+
+renderTimer();
+
+/* ---------------- Tasks (persisted locally via file, see preload note) ---------------- */
+const STORAGE_KEY = 'lofi-desk-tasks';
+let tasks = [];
+try {
+  const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  tasks = Array.isArray(savedTasks) ? savedTasks : [];
+} catch (e) { tasks = []; }
+
+const taskList = document.getElementById('task-list');
+const taskInput = document.getElementById('task-input');
+const addTaskBtn = document.getElementById('add-task-btn');
+
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  taskList.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const li = document.createElement('li');
+    if (t.done) li.classList.add('done');
+    const dot = document.createElement('span');
+    const taskText = document.createElement('span');
+    const deleteButton = document.createElement('span');
+    dot.className = 'dot';
+    taskText.className = 'task-text';
+    deleteButton.className = 'del';
+    taskText.textContent = String(t.text || '');
+    deleteButton.textContent = '✕';
+    li.append(dot, taskText, deleteButton);
+    dot.addEventListener('click', () => {
+      tasks[i].done = !tasks[i].done;
+      saveTasks(); renderTasks();
+    });
+    taskText.addEventListener('click', () => {
+      tasks[i].done = !tasks[i].done;
+      saveTasks(); renderTasks();
+    });
+    deleteButton.addEventListener('click', () => {
+      tasks.splice(i, 1);
+      saveTasks(); renderTasks();
+    });
+    taskList.appendChild(li);
+  });
+}
+
+function addTask() {
+  const val = taskInput.value.trim();
+  if (!val) return;
+  tasks.push({ text: val, done: false });
+  taskInput.value = '';
+  saveTasks(); renderTasks();
+}
+
+addTaskBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTask(); });
+
+renderTasks();
+
+/* ---------------- Local MP3 player ---------------- */
+const localAudio = document.getElementById('local-audio');
+const localFileSelect = document.getElementById('local-file-select');
+const customSelectTrigger = document.getElementById('custom-select-trigger');
+const customSelectMenu = document.getElementById('custom-select-menu');
+const customSelectList = document.getElementById('custom-select-list');
+const customSelectSearch = document.getElementById('custom-select-search');
+const customSelectLabel = document.getElementById('custom-select-label');
+const musicFileInput = document.getElementById('music-file-input');
+const localTrackName = document.getElementById('local-track-name');
+const localTrackSub = document.getElementById('local-track-sub');
+const trackCounter = document.getElementById('track-counter');
+const playBtn = document.getElementById('play-btn');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const playLabel = document.getElementById('play-label');
+const volumeSlider = document.getElementById('vol');
+const progressSlider = document.getElementById('progress');
+const currentTimeLabel = document.getElementById('current-time');
+const durationLabel = document.getElementById('duration');
+
+let isPlaying = false;
+let localPlaylist = [];
+let localCurrentIndex = -1;
+
+document.body.appendChild(customSelectMenu);
+
+function closeCustomSelect() {
+  localFileSelect.classList.remove('open');
+  customSelectMenu.classList.remove('is-open');
+  customSelectMenu.classList.remove('open-above');
+  customSelectTrigger.setAttribute('aria-expanded', 'false');
+  localFileSelect.setAttribute('aria-expanded', 'false');
+}
+
+function openCustomSelect() {
+  const triggerRect = customSelectTrigger.getBoundingClientRect();
+  const viewportPadding = 12;
+  const preferredHeight = Math.min(320, Math.max(160, window.innerHeight * 0.42));
+  const spaceBelow = Math.max(0, window.innerHeight - triggerRect.bottom - viewportPadding);
+  const spaceAbove = Math.max(0, triggerRect.top - viewportPadding);
+  const shouldOpenAbove = spaceBelow < preferredHeight && spaceAbove > spaceBelow;
+  const menuHeight = Math.min(preferredHeight, shouldOpenAbove ? spaceAbove : spaceBelow);
+  const menuWidth = Math.min(
+    Math.max(triggerRect.width, 220),
+    Math.max(160, window.innerWidth - viewportPadding * 2)
+  );
+
+  customSelectMenu.style.width = `${menuWidth}px`;
+  customSelectMenu.style.height = `${menuHeight}px`;
+  customSelectMenu.style.left = `${Math.max(viewportPadding, Math.min(triggerRect.left, window.innerWidth - menuWidth - viewportPadding))}px`;
+  customSelectMenu.style.top = `${shouldOpenAbove ? triggerRect.top - menuHeight - 8 : triggerRect.bottom + 8}px`;
+
+  localFileSelect.classList.toggle('open', true);
+  customSelectMenu.classList.add('is-open');
+  customSelectMenu.classList.toggle('open-above', shouldOpenAbove);
+  customSelectTrigger.setAttribute('aria-expanded', 'true');
+  localFileSelect.setAttribute('aria-expanded', 'true');
+  customSelectSearch.focus();
+}
+
+window.addEventListener('resize', () => {
+  if (localFileSelect.classList.contains('open')) {
+    openCustomSelect();
+  }
+});
+
+function handleOutsideCustomSelect(event) {
+  if (!localFileSelect.contains(event.target) && !customSelectMenu.contains(event.target)) {
+    closeCustomSelect();
+  }
+}
+
+function getVisibleTracks() {
+  const term = (customSelectSearch.value || '').trim().toLowerCase();
+  if (!term) return localPlaylist;
+  return localPlaylist.filter((track) => track.name.toLowerCase().includes(term));
+}
+
+function syncPlaylistSelection() {
+  const visibleTracks = getVisibleTracks();
+
+  if (!localPlaylist.length) {
+    customSelectLabel.textContent = 'No local music found';
+    customSelectList.innerHTML = '<div class="custom-select-empty">No local music found</div>';
+    return;
+  }
+
+  const currentName = localPlaylist[localCurrentIndex]?.name || 'No local music found';
+  customSelectLabel.textContent = currentName;
+
+  if (!visibleTracks.length) {
+    customSelectList.innerHTML = '<div class="custom-select-empty">No matches</div>';
+    return;
+  }
+
+  customSelectList.replaceChildren();
+  visibleTracks.forEach((file) => {
+    const actualIndex = localPlaylist.findIndex((track) => track.name === file.name && track.url === file.url);
+    const isCurrent = actualIndex === localCurrentIndex;
+    const button = document.createElement('button');
+    const indicator = document.createElement('span');
+    const trackName = document.createElement('span');
+    button.type = 'button';
+    button.className = `custom-select-option ${isCurrent ? 'is-active' : ''}`;
+    button.dataset.index = String(actualIndex);
+    button.setAttribute('role', 'option');
+    button.setAttribute('aria-selected', String(isCurrent));
+    indicator.className = 'custom-select-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    trackName.className = 'custom-select-track-name';
+    trackName.textContent = file.name;
+    button.append(indicator, trackName);
+    customSelectList.appendChild(button);
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.index);
+      closeCustomSelect();
+      if (Number.isInteger(index) && index >= 0) {
+        selectLocalTrackByIndex(index, true);
+      }
+    });
+  });
+}
+
+customSelectTrigger.addEventListener('click', () => {
+  const isOpen = localFileSelect.classList.contains('open');
+  if (isOpen) {
+    closeCustomSelect();
+  } else {
+    openCustomSelect();
+  }
+});
+
+document.addEventListener('click', handleOutsideCustomSelect);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeCustomSelect();
+  }
+});
+
+customSelectSearch.addEventListener('input', () => {
+  syncPlaylistSelection();
+});
+
+function setPlayState(playing) {
+  isPlaying = playing;
+  playBtn.textContent = playing ? '❚❚' : '▶';
+  playLabel.textContent = playing ? 'Playing — local MP3' : 'Paused';
+}
+
+function updateTrackCounter(current, total) {
+  if (!trackCounter) return;
+  if (!Number.isFinite(current) || !Number.isFinite(total) || total <= 0) {
+    trackCounter.textContent = '0 / 0';
+    return;
+  }
+  trackCounter.textContent = `${current} / ${total}`;
+}
+
+function updateTrackDisplay(name, subtitle) {
+  localTrackName.textContent = name || 'No MP3 loaded';
+  localTrackSub.textContent = subtitle || 'Choose a file below or put mp3 files in the mp3 folder first';
+}
+
+function applyVolume() {
+  const value = Number(volumeSlider.value) / 100;
+  if (localAudio) localAudio.volume = value;
+}
+
+function formatAudioTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remainder = Math.floor(seconds % 60).toString().padStart(2, '0');
+  return `${minutes}:${remainder}`;
+}
+
+function updateProgress() {
+  const duration = localAudio.duration;
+  const currentTime = localAudio.currentTime;
+  progressSlider.max = Number.isFinite(duration) ? String(duration) : '0';
+  progressSlider.value = Number.isFinite(currentTime) ? String(currentTime) : '0';
+  currentTimeLabel.textContent = formatAudioTime(currentTime);
+  durationLabel.textContent = formatAudioTime(duration);
+}
+
+volumeSlider.addEventListener('input', applyVolume);
+progressSlider.addEventListener('input', () => {
+  localAudio.currentTime = Number(progressSlider.value);
+  updateProgress();
+});
+
+function selectLocalTrackByIndex(index, shouldAutoplay = false) {
+  if (!localPlaylist.length) return;
+
+  localCurrentIndex = (index + localPlaylist.length) % localPlaylist.length;
+  const track = localPlaylist[localCurrentIndex];
+
+  localAudio.src = track.url;
+  updateTrackDisplay(track.name, 'Ready to play');
+  updateTrackCounter(localCurrentIndex + 1, localPlaylist.length);
+  syncPlaylistSelection();
+
+  if (shouldAutoplay || isPlaying) {
+    const playPromise = localAudio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => setPlayState(false));
+    }
+    setPlayState(true);
+  }
+}
+
+function loadFolderTracks(preferredName = null, shouldAutoplay = false) {
+  if (!window.musicAPI || !window.musicAPI.getMusicFiles) return;
+
+  window.musicAPI.getMusicFiles().then((files) => {
+    const folderTracks = files.map((item) => ({
+      name: item.name,
+      url: item.url,
+    }));
+
+    localPlaylist = [...folderTracks];
+    if (!localPlaylist.length) {
+      updateTrackCounter(0, 0);
+      updateTrackDisplay('No MP3 loaded', 'Choose a file below or put mp3 files in the mp3 folder first');
+      customSelectLabel.textContent = 'No local music found';
+      customSelectList.innerHTML = '<div class="custom-select-empty">No local music found</div>';
+      return;
+    }
+
+    let targetIndex = 0;
+    if (preferredName) {
+      const matchedIndex = localPlaylist.findIndex((track) => track.name === preferredName);
+      if (matchedIndex >= 0) targetIndex = matchedIndex;
+    }
+
+    localCurrentIndex = targetIndex;
+    syncPlaylistSelection();
+    selectLocalTrackByIndex(targetIndex, shouldAutoplay);
+  }).catch(() => {
+    localPlaylist = [];
+    localCurrentIndex = -1;
+    updateTrackCounter(0, 0);
+    updateTrackDisplay('No MP3 loaded', 'Choose a file below or put mp3 files in the mp3 folder first');
+    customSelectLabel.textContent = 'No local music found';
+    customSelectList.innerHTML = '<div class="custom-select-empty">No local music found</div>';
+  });
+}
+
+function addUploadedTracks(fileList) {
+  const uploaded = Array.from(fileList || []).filter((file) => /\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name));
+  if (!uploaded.length) return;
+
+  if (!window.musicAPI || !window.musicAPI.saveMusicFiles) return;
+
+  const firstFile = uploaded[0];
+  const objectUrl = URL.createObjectURL(firstFile);
+  localAudio.src = objectUrl;
+  updateTrackDisplay(firstFile.name, 'Saving…');
+  setPlayState(true);
+
+  const playPromise = localAudio.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => setPlayState(false));
+  }
+
+  const filePaths = uploaded.map((file) => file.path).filter(Boolean);
+  if (!filePaths.length) {
+    updateTrackDisplay('Upload unavailable', 'Please choose a local audio file again');
+    return;
+  }
+
+  window.musicAPI.saveMusicFiles(filePaths).then(() => {
+    loadFolderTracks(firstFile.name, true);
+  }).catch(() => {
+    updateTrackDisplay('Upload failed', 'The selected files could not be copied to the mp3 folder');
+  });
+}
+
+musicFileInput.addEventListener('change', (event) => {
+  addUploadedTracks(event.target.files);
+  event.target.value = '';
+});
+
+// custom select is handled by trigger/menu events above
+
+localAudio.addEventListener('play', () => setPlayState(true));
+localAudio.addEventListener('pause', () => {
+  if (!localAudio.ended) setPlayState(false);
+});
+localAudio.addEventListener('loadedmetadata', updateProgress);
+localAudio.addEventListener('timeupdate', updateProgress);
+localAudio.addEventListener('ended', () => {
+  setPlayState(false);
+  if (localPlaylist.length) {
+    selectLocalTrackByIndex(localCurrentIndex + 1);
+    localAudio.play();
+  }
+});
+
+prevBtn.addEventListener('click', () => {
+  if (!localPlaylist.length) return;
+  selectLocalTrackByIndex(localCurrentIndex - 1);
+});
+
+nextBtn.addEventListener('click', () => {
+  if (!localPlaylist.length) return;
+  selectLocalTrackByIndex(localCurrentIndex + 1);
+});
+
+playBtn.addEventListener('click', () => {
+  if (!localPlaylist.length) {
+    musicFileInput.click();
+    return;
+  }
+
+  if (!localAudio.src) {
+    selectLocalTrackByIndex(localCurrentIndex >= 0 ? localCurrentIndex : 0);
+  }
+
+  if (isPlaying) {
+    localAudio.pause();
+    setPlayState(false);
+  } else {
+    localAudio.play();
+    setPlayState(true);
+  }
+});
+
+applyVolume();
+loadFolderTracks();
+</script>
+</body>
+</html>

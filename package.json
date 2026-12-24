@@ -1,0 +1,32 @@
+{
+  "name": "lofi-desk",
+  "version": "1.0.0",
+  "description": "A cozy lofi focus dashboard: timer, tasks, ambient rain, and music.",
+  "main": "main.js",
+  "author": "You",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.yourname.lofidesk",
+    "productName": "Lofi Desk",
+    "win": {
+      "target": "portable",
+      "icon": "icon.png",
+      "signAndEditExecutable": false
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "!src/version1/**",
+      "icon.png"
+    ]
+  }
+}
